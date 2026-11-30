@@ -36,3 +36,5 @@ previews/*
 !previews/topic-pages/
 previews/topic-pages/*.test.cjs
 previews/topic-pages/*smoke.cjs
+.superpowers/
+prototypes/
