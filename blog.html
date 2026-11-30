@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog · Alejandro Caballero</title>
+  <meta name="description" content="Blog técnico y personal de Alejandro Caballero.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/blog.css">
+  <link rel="stylesheet" href="css/practice-layout.css" data-practices-only>
+</head>
+<body data-page="blog">
+  <header class="site-header"><div class="container header-inner"><a href="index.html#hero" class="brand-link"><span class="brand-badge">AC</span><span>Alejandro Caballero</span></a><nav class="site-nav" aria-label="Navegación principal"><a class="nav-link" href="index.html#sobre-mi">Sobre mí</a><a class="nav-link" href="index.html#trayectoria">Trayectoria</a><a class="nav-link" href="index.html#radar">En el radar</a><a class="nav-link" href="index.html#proyectos">Proyectos</a><a class="nav-link active" href="#inicio" aria-current="page">Blog</a><a class="nav-link" href="index.html#contacto">Contacto</a></nav><a href="index.html#contacto" class="btn btn-secondary btn-sm">Escríbeme</a></div></header>
+  <main id="inicio"><section class="section-wrapper blog-page-hero"><div class="container"><h1 class="section-title">Lo que voy aprendiendo mientras construyo cosas.</h1><p class="section-desc">Proyectos, prácticas, desarrollo web y notas de lo que voy descubriendo mientras estudio y hago cosas de verdad.</p></div></section>
+    <nav class="container blog-section-tabs" aria-label="Contenido del blog">
+      <a href="/blog" aria-current="page">Blog</a>
+      <a href="/practicas">Prácticas</a>
+    </nav>
+    <section class="section-wrapper" id="articulos"><div class="container"><div class="blog-page-toolbar"><input id="blog-search" class="search-input" type="search" placeholder="Buscar artículos..." aria-label="Buscar artículos"><div id="blog-filters" class="blog-filter-bar"></div></div><div class="posts-container grid-4col" id="blog-posts-grid"><div style="grid-column:1/-1;padding:24px;color:var(--text-muted);font-family:var(--font-mono);">Cargando artículos...</div></div></div></section>
+    <section class="container practice-library" id="practicas" hidden aria-label="Prácticas">
+      <nav class="practice-courses" id="practice-courses" aria-label="Cursos"></nav>
+      <div class="practice-layout">
+        <aside class="practice-sidebar">
+          <h2>Asignaturas</h2>
+          <nav id="practice-subjects" aria-label="Asignaturas del curso"></nav>
+        </aside>
+        <section class="practice-results" aria-labelledby="practice-title">
+          <nav class="practice-breadcrumbs" id="practice-breadcrumbs" aria-label="Ruta de navegación"></nav>
+          <div class="practice-toolbar">
+            <div><h2 id="practice-title">Prácticas</h2><p id="practice-count" role="status"></p></div>
+            <input id="practice-search" class="search-input" type="search" placeholder="Buscar una práctica…" aria-label="Buscar en esta selección">
+          </div>
+          <nav class="practice-topics" id="practice-topics" aria-label="Temas de la asignatura"></nav>
+          <div class="posts-container practice-grid" id="practice-grid"></div>
+          <p id="practice-empty" class="blog-filter-empty" hidden></p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>© 2026 Alejandro Caballero</span><a href="index.html">Inicio</a></div></footer>
+  <script defer data-blog-fallback src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script defer data-blog-fallback src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script defer data-blog-fallback src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script defer data-blog-fallback src="js/config.js"></script>
+  <script defer data-blog-fallback src="js/firebase-service.js"></script>
+  <script defer src="js/vendor/purify.min.js"></script>
+  <script defer src="js/blog-organization.js"></script>
+  <script defer src="js/blog-routes.js"></script>
+  <script defer src="js/blog-properties.js" data-practices-only></script>
+  <script defer data-blog-fallback src="js/blog-renderer.js"></script>
+  <script defer src="js/blog-page.js"></script>
+  <script id="practice-catalog" type="application/json" data-practices-only>{}</script>
+  <script id="practice-page-layouts" type="application/json" data-practices-only>{}</script>
+  <script defer src="js/practice-layout.js" data-practices-only></script>
+  <script defer src="js/practices-page.js" data-practices-only></script>
+  <script defer src="js/blog-library.js"></script>
+</body>
+</html>

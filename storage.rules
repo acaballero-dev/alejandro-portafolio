@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'alejandrocaballeromoreno123@gmail.com';
+    }
+
+    function allowedContentType(documentFolder) {
+      return request.resource.contentType.matches('image/(png|jpeg|webp|gif|avif)')
+          || request.resource.contentType.matches('video/(mp4|webm|ogg|quicktime)')
+          || request.resource.contentType.matches('audio/(mpeg|wav|ogg|webm)')
+          || request.resource.contentType.matches('text/(plain|csv|markdown)')
+          || request.resource.contentType.matches('application/(pdf|json|zip|x-zip-compressed|msword|vnd\\.openxmlformats-officedocument\\..+|vnd\\.ms-excel|vnd\\.ms-powerpoint)')
+          || (documentFolder && request.resource.contentType.matches('application/vnd\\.oasis\\.opendocument\\.(text|spreadsheet|presentation)'));
+    }
+
+    function validUpload(documentFolder) {
+      return isAdmin()
+        && request.resource.size <= 50 * 1024 * 1024
+        && allowedContentType(documentFolder);
+    }
+
+    match /blog-images/{fileId} {
+      allow get, list: if isAdmin();
+      allow create, update: if validUpload(false);
+      allow delete: if isAdmin();
+    }
+
+    match /blog-media/{fileId} {
+      allow get, list: if isAdmin();
+      allow create, update: if validUpload(false);
+      allow delete: if isAdmin();
+    }
+
+    match /blog-files/{fileId} {
+      allow get, list: if isAdmin();
+      allow create, update: if validUpload(true);
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

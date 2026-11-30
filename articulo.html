@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artículo · Alejandro Caballero</title>
+  <meta name="description" content="Artículo y notas técnicas de laboratorio en 1º ASIR por Alejandro Caballero.">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  
+  <!-- Tipografía: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firebasestorage.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Estilos del Sistema -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/blog.css">
+  <link rel="stylesheet" href="css/article-properties.css">
+  <link rel="stylesheet" href="css/article-rich.css">
+  <link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+
+  <!-- Header Sticky con efecto Glass -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-badge">AC</span>
+        <span>Alejandro Caballero</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navegación secundaria">
+        <a href="index.html#sobre-mi" class="nav-link">Sobre mí</a>
+        <a href="index.html#stack" class="nav-link">Lo que toco</a>
+        <a href="index.html#proyectos" class="nav-link">Proyectos</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="index.html#contacto" class="nav-link">Contacto</a>
+      </nav>
+
+      <a href="blog.html" class="btn btn-secondary btn-sm">← Volver al blog</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container article-page" data-article>
+      <div style="padding: 40px; color: var(--text-muted); font-family: var(--font-mono); font-size: 13.5px;">
+        Cargando artículo...
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span>© 2026 Alejandro Caballero · 1º ASIR</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="index.html#blog">Blog</a>
+        <a href="editor.html" style="color: var(--text-faint); font-size: 12px;">Editor</a>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/vendor/purify.min.js"></script>
+  <script defer src="js/article-rich.js"></script>
+  <script defer src="js/player/player-runtime.js"></script>
+  <script defer src="js/blog-organization.js"></script>
+  <script defer src="js/blog-routes.js"></script>
+  <script defer src="js/blog-properties.js"></script>
+  <script defer src="js/blog-renderer.js"></script>
+  <script defer src="js/blog-social.js"></script>
+  <script defer src="js/article.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.get('email', '') == 'alejandrocaballeromoreno123@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function publicPost(postId) {
+      return get(/databases/$(database)/documents/posts/$(postId)).data.isPrivate == false;
+    }
+
+    function publishedComment(postId, commentId) {
+      return get(/databases/$(database)/documents/posts/$(postId)/comments/$(commentId)).data.status == 'published';
+    }
+
+    function validReactionCreate() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['uid', 'type', 'createdAt'])
+        && data.uid == request.auth.uid
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 16
+        && data.createdAt == request.time;
+    }
+
+    function validPostReactionId(reactionId) {
+      let suffix = { '👍': '_F0_9F_91_8D', '❤️': '_E2_9D_A4_EF_B8_8F', '🔥': '_F0_9F_94_A5', '💡': '_F0_9F_92_A1' };
+      let type = request.resource.data.type;
+      return type in suffix && reactionId == request.auth.uid + '_' + suffix[type];
+    }
+
+    function validCommentReactionId(reactionId) {
+      let prefix = request.auth.uid + '_emoji_';
+      return reactionId in [prefix + '1', prefix + '2', prefix + '3', prefix + '4', prefix + '5'];
+    }
+
+    function ownsReaction() {
+      return request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    function validCommentCreate(postId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['authorUid', 'displayName', 'avatarSeed', 'text', 'parentId', 'status', 'createdAt', 'authorRole'])
+        && data.authorUid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 3 && data.displayName.size() <= 40
+        && data.avatarSeed is string && data.avatarSeed.size() >= 3 && data.avatarSeed.size() <= 80
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && (data.parentId == null || (data.parentId is string
+          && data.parentId.matches('^[^/]{1,150}$')
+          && publishedComment(postId, data.parentId)))
+        && data.status == 'published'
+        && (!data.keys().hasAny(['authorRole']) || (data.authorRole == 'admin' && isAdmin()))
+        && data.createdAt == request.time;
+    }
+
+    function commentCooldownPath(uid) {
+      return /databases/$(database)/documents/commentCooldowns/$(uid);
+    }
+
+    function viewCooldownPath(postId, uid) {
+      return /databases/$(database)/documents/posts/$(postId)/viewCooldowns/$(uid);
+    }
+
+    function cooldownElapsed(seconds) {
+      return resource == null || request.time >= resource.data.recordedAt + duration.value(seconds, 's');
+    }
+
+    function markedInThisWrite(path) {
+      return getAfter(path).data.recordedAt == request.time
+        && (!exists(path) || get(path).data.recordedAt < request.time);
+    }
+
+    function commentMarked(postId, commentId) {
+      let path = commentCooldownPath(request.auth.uid);
+      let marker = getAfter(path).data;
+      return marker.postId == postId && marker.commentId == commentId && markedInThisWrite(path);
+    }
+
+    function validDocumentId(id) {
+      return id is string && id.size() <= 1500 && id.matches('^[^/]+$');
+    }
+
+    function newCommentRecorded(uid, postId, commentId) {
+      let path = /databases/$(database)/documents/posts/$(postId)/comments/$(commentId);
+      let comment = getAfter(path).data;
+      return !exists(path) && comment.authorUid == uid && comment.createdAt == request.time;
+    }
+
+    function validCommentCooldown(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['postId', 'commentId', 'recordedAt'])
+        && data.recordedAt == request.time
+        && validDocumentId(data.postId) && validDocumentId(data.commentId)
+        && newCommentRecorded(uid, data.postId, data.commentId);
+    }
+
+    function viewIncremented(postId) {
+      let path = /databases/$(database)/documents/posts/$(postId)/stats/views;
+      let previous = exists(path) ? get(path).data.count : 0;
+      return getAfter(path).data.count == previous + 1;
+    }
+
+    function catalogId(id) {
+      return id is string && id.matches('^[a-z0-9][a-z0-9_-]{0,63}$');
+    }
+
+    function validNonEmptyTagIds(ids) {
+      let joined = ids.join('/');
+      return joined.matches('^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})*$')
+        && joined.split('/') == ids;
+    }
+
+    function validTagIds(ids) {
+      return ids is list && ids.size() <= 12
+        && ids.size() == ids.toSet().size()
+        && (ids.size() == 0 || validNonEmptyTagIds(ids));
+    }
+
+    function validClassification(classification) {
+      return classification is map
+        && classification.keys().hasOnly(['kind', 'courseId', 'subjectId', 'topicId', 'tagIds'])
+        && (
+          (classification.kind == 'entry' && classification.courseId == ''
+            && classification.subjectId == '' && classification.topicId == '')
+          || (classification.kind == 'practice' && catalogId(classification.courseId)
+            && catalogId(classification.subjectId) && catalogId(classification.topicId))
+        )
+        && validTagIds(classification.tagIds);
+    }
+
+    function validCatalog() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['revision', 'courses', 'subjects', 'topics', 'tags'])
+        && data.revision is int && data.revision > 0
+        && data.courses is list && data.courses.size() <= 16
+        && data.subjects is list && data.subjects.size() <= 120
+        && data.topics is list && data.topics.size() <= 360
+        && data.tags is list && data.tags.size() <= 128;
+    }
+
+    match /siteConfig/blogOrganization {
+      allow get: if isAdmin();
+      allow create: if isAdmin() && validCatalog() && request.resource.data.revision == 1;
+      allow update: if isAdmin() && validCatalog() && request.resource.data.revision == resource.data.revision + 1;
+    }
+
+    function hasLegacyPropertyKeys(properties) {
+      return properties.keys().hasOnly(['status', 'difficulty', 'requirements', 'resources', 'statement', 'attachments']);
+    }
+
+    function validPropertyResource(item) {
+      let url = item.url;
+      return item is map
+        && item.size() == 2
+        && item.label.matches('(?s)^\\S.{0,79}$')
+        && url.size() <= 1536
+        && url.matches('(?i)^https?://([a-z0-9._-]+|\\[[a-f0-9:.]+\\])(:[0-9]{1,5})?([/?#][^\\s\\x00-\\x1f\\x7f]*)?$');
+    }
+
+    function validPropertyFile(file) {
+      let size = file.size;
+      // Match the two text fields together so a full ficha fits the evaluation limit.
+      return file is map && file.size() == 3
+        && size is int && size >= 1 && size <= 8388608
+        && (file.name + '\n' + file.url).matches(
+          '^[^/\\\\\\s\\x00-\\x1f\\x7f][^/\\\\\\x00-\\x1f\\x7f]{0,159}\\n(/_blog-media/file/blog-files/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,511}|https://firebasestorage\\.googleapis\\.com/v0/b/alejandro-portafolio\\.firebasestorage\\.app/o/blog-files%2[fF][A-Za-z0-9_-][A-Za-z0-9_.-]{0,511}\\?alt=media&token=[A-Za-z0-9_-]{1,256})$');
+    }
+
+    function validPropertyFiles(files) {
+      let count = files.size();
+      return files is list && count > 0 && count <= 8
+        && validPropertyFile(files[0])
+        && (count < 2 || validPropertyFile(files[1]))
+        && (count < 3 || validPropertyFile(files[2]))
+        && (count < 4 || validPropertyFile(files[3]))
+        && (count < 5 || validPropertyFile(files[4]))
+        && (count < 6 || validPropertyFile(files[5]))
+        && (count < 7 || validPropertyFile(files[6]))
+        && (count < 8 || validPropertyFile(files[7]));
+    }
+
+    function validPropertyResources(resources) {
+      let count = resources.size();
+      return resources is list && count > 0 && count <= 4
+        && validPropertyResource(resources[0])
+        && (count < 2 || validPropertyResource(resources[1]))
+        && (count < 3 || validPropertyResource(resources[2]))
+        && (count < 4 || validPropertyResource(resources[3]));
+    }
+
+    function validProperties(properties) {
+      return properties is map && hasLegacyPropertyKeys(properties)
+        && properties.get('status', 'pending') in ['pending', 'working', 'done', 'updated']
+        && properties.get('difficulty', 'basic') in ['basic', 'intermediate', 'advanced']
+        && (!('requirements' in properties) || properties.requirements.matches('(?s)^\\S.{0,359}$'))
+        && (!('resources' in properties) || validPropertyResources(properties.resources))
+        && (!('statement' in properties) || (validPropertyFile(properties.statement)
+          && properties.statement.name.matches('(?i)^.*\\.pdf$')))
+        && (!('attachments' in properties) || validPropertyFiles(properties.attachments));
+    }
+
+    function validDirectPropertyUpdate() {
+      let next = request.resource.data;
+      let previous = resource.data;
+      return !next.diff(previous).affectedKeys().hasAny(['properties'])
+        || ((!('properties' in previous) || hasLegacyPropertyKeys(previous.properties))
+          && (!('properties' in next) || validProperties(next.properties)));
+    }
+
+    function validPost(postId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id', 'title', 'icon', 'coverImage', 'description', 'isPrivate',
+          'tag', 'readTime', 'blocks', 'content', 'createdAt', 'updatedAt',
+          'hasLab', 'autoLaunchLab', 'layoutWidth', 'toc', 'classification', 'properties', 'slug'
+        ])
+        && data.id == postId
+        && data.title is string && data.title.size() <= 200
+        && data.tag is string && data.tag.size() <= 50
+        && data.isPrivate is bool
+        && (!data.keys().hasAny(['slug']) || (data.slug is string && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')))
+        && data.blocks is list && data.blocks.size() > 0 && data.blocks.size() <= 1000
+        && (!data.keys().hasAny(['classification']) || validClassification(data.classification));
+    }
+
+    match /commentCooldowns/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && cooldownElapsed(30) && validCommentCooldown(uid);
+    }
+
+    match /postSlugs/{slug} {
+      allow read, write: if false;
+    }
+
+    match /posts/{postId} {
+      allow get, list: if isAdmin() || resource.data.isPrivate == false;
+
+      allow create: if isAdmin() && !request.resource.data.keys().hasAny(['slug']) && validPost(postId)
+        && (!('properties' in request.resource.data) || validProperties(request.resource.data.properties));
+      allow update: if isAdmin() && validPost(postId) && validDirectPropertyUpdate()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['slug']);
+      allow delete: if isAdmin();
+
+      match /stats/{statId} {
+        allow get: if statId == 'views' && publicPost(postId);
+        allow create, update: if statId == 'views' && request.auth != null && publicPost(postId)
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count is int
+          && request.resource.data.count == (resource == null ? 1 : resource.data.count + 1)
+          && markedInThisWrite(viewCooldownPath(postId, request.auth.uid));
+      }
+
+      match /viewCooldowns/{uid} {
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && cooldownElapsed(45)
+          && request.resource.data.keys().hasOnly(['recordedAt'])
+          && request.resource.data.recordedAt == request.time
+          && viewIncremented(postId);
+      }
+
+      match /comments/{commentId} {
+        allow list, get: if isAdmin() || (publicPost(postId) && resource.data.status == 'published');
+        allow create: if request.auth != null
+          && (isAdmin() || (publicPost(postId) && commentMarked(postId, commentId)))
+          && validCommentCreate(postId);
+        allow update: if isAdmin() || (request.auth != null
+          && publicPost(postId) && resource.data.status == 'published'
+          && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 1000);
+        allow delete: if isAdmin();
+
+        match /reactions/{reactionId} {
+          allow read: if isAdmin() || (publicPost(postId) && publishedComment(postId, commentId));
+          allow create: if request.auth != null
+            && (isAdmin() || (publicPost(postId) && publishedComment(postId, commentId)))
+            && validReactionCreate() && validCommentReactionId(reactionId);
+          allow delete: if isAdmin() || (ownsReaction() && publicPost(postId) && publishedComment(postId, commentId));
+        }
+      }
+
+      match /reactions/{reactionId} {
+        allow read: if isAdmin() || publicPost(postId);
+        allow create: if request.auth != null
+          && (isAdmin() || publicPost(postId))
+          && validReactionCreate() && validPostReactionId(reactionId);
+        allow delete: if isAdmin() || (ownsReaction() && publicPost(postId));
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

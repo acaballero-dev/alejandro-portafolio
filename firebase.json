@@ -1,0 +1,73 @@
+{
+  "hosting": {
+    "site": "alejandro-portafolio",
+    "public": "public",
+    "cleanUrls": true,
+    "predeploy": [
+      "npm run build"
+    ],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "blog.html",
+      "articulo.html"
+    ],
+    "rewrites": [
+      { "source": "/blog", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/practicas", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/articulo", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/articulos/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/blog.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/practicas.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/articulo.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/_blog-media/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://www.google.com https://apis.google.com https://www.youtube.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://firestore.googleapis.com https://www.gstatic.com https://cdn.jsdelivr.net https://commons.wikimedia.org https://images.unsplash.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://alejandro-portafolio.firebaseapp.com https://accounts.google.com;" }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+          { "key": "Pragma", "value": "no-cache" },
+          { "key": "Expires", "value": "0" }
+        ]
+      },
+      {
+        "source": "**/!(blog|articulo|practicas).html",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+          { "key": "Pragma", "value": "no-cache" },
+          { "key": "Expires", "value": "0" }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ]
+  },
+  "functions": {
+    "source": "functions",
+    "predeploy": ["node scripts/build-public.js --blog-function"]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

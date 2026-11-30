@@ -1,0 +1,38 @@
+node_modules/
+public/
+functions/blog-site/
+
+# Trabajo y datos privados del equipo
+.firebase/
+.agents/
+.codex/
+.aws/
+_dev/
+tests/
+backups/
+artifacts/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+**/*service-account*.json
+**/*serviceAccount*.json
+**/*credentials*.json
+**/*auth-state*.json
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+skills-lock.json
+PROTOTIPO EDITOR.html
+docs/superpowers/
+
+# Este directorio es código del editor real; las demás vistas son experimentos locales
+previews/*
+!previews/topic-pages/
+previews/topic-pages/*.test.cjs
+previews/topic-pages/*smoke.cjs

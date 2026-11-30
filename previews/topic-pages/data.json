@@ -1,0 +1,176 @@
+{
+  "catalog": {
+    "revision": 0,
+    "courses": [
+      {
+        "id": "smr1",
+        "name": "1.º SMR",
+        "color": "",
+        "archived": false
+      },
+      {
+        "id": "smr2",
+        "name": "2.º SMR",
+        "color": "",
+        "archived": false
+      },
+      {
+        "id": "asir1",
+        "name": "1.º ASIR",
+        "color": "",
+        "archived": false
+      },
+      {
+        "id": "asir2",
+        "name": "2.º ASIR",
+        "color": "",
+        "archived": false
+      }
+    ],
+    "subjects": [
+      {
+        "id": "par",
+        "name": "Planificación y administración de redes",
+        "color": "",
+        "archived": false,
+        "courseId": "asir1"
+      },
+      {
+        "id": "gbd",
+        "name": "Gestión de bases de datos",
+        "color": "",
+        "archived": false,
+        "courseId": "asir1"
+      },
+      {
+        "id": "iso",
+        "name": "Implantación de sistemas operativos",
+        "color": "",
+        "archived": false,
+        "courseId": "asir1"
+      },
+      {
+        "id": "fh",
+        "name": "Fundamentos de hardware",
+        "color": "",
+        "archived": false,
+        "courseId": "asir1"
+      },
+      {
+        "id": "lmsgi",
+        "name": "Lenguajes de marcas",
+        "color": "",
+        "archived": false,
+        "courseId": "asir1"
+      }
+    ],
+    "topics": [
+      {
+        "id": "par-t2",
+        "name": "Redes de área local",
+        "color": "",
+        "archived": false,
+        "subjectId": "par",
+        "number": 2
+      },
+      {
+        "id": "par-t3",
+        "name": "Enrutamiento y GNS3",
+        "color": "",
+        "archived": false,
+        "subjectId": "par",
+        "number": 3
+      },
+      {
+        "id": "gbd-t3",
+        "name": "Definición de datos · DDL",
+        "color": "",
+        "archived": false,
+        "subjectId": "gbd",
+        "number": 3
+      }
+    ],
+    "tags": [
+      {
+        "id": "legacy-iso",
+        "name": "ISO",
+        "color": "#60a5fa",
+        "archived": false
+      },
+      {
+        "id": "legacy-par",
+        "name": "PAR",
+        "color": "#60a5fa",
+        "archived": false
+      },
+      {
+        "id": "legacy-gbd",
+        "name": "GBD",
+        "color": "#60a5fa",
+        "archived": false
+      },
+      {
+        "id": "legacy-fh",
+        "name": "FH",
+        "color": "#60a5fa",
+        "archived": false
+      },
+      {
+        "id": "legacy-scripts",
+        "name": "Scripts",
+        "color": "#60a5fa",
+        "archived": false
+      }
+    ]
+  },
+  "posts": [
+    {
+      "id": "post_4833528b-5744-4353-b02a-43f87975cf50",
+      "title": "Proyecto de Instalación de una Red Local",
+      "description": "Una práctica documentada paso a paso.",
+      "cover": "",
+      "coverImage": "",
+      "icon": "🔧",
+      "createdAt": "2026-11-21T20:23:15.289Z",
+      "readTime": "148 min",
+      "tag": "ISO",
+      "topicId": "par-t2"
+    },
+    {
+      "id": "post_31690354-cdd3-409d-acba-2d56bc9ef8b2",
+      "title": "Escenario enrutamiento en GNS3",
+      "description": "Práctica hecha para la asignatura de Planificación y Administración de Redes de 1ºASIR. 17/11/2026",
+      "cover": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1794919202959_xpvf4_cover_1794919202769_aaaa.webp?alt=media&token=f1b0fd17-f9aa-4941-9efc-745a83bd4f2c",
+      "coverImage": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1794919202959_xpvf4_cover_1794919202769_aaaa.webp?alt=media&token=f1b0fd17-f9aa-4941-9efc-745a83bd4f2c",
+      "icon": "✏️",
+      "createdAt": "2026-11-17T12:38:00.301Z",
+      "readTime": "91 min",
+      "tag": "PAR",
+      "topicId": "par-t3"
+    },
+    {
+      "id": "lab_debian_dhcp_01",
+      "title": "Instalación de GNS3 y Wireshark en Debian13 (para gente que no se lleva muy bien con el ordenador)",
+      "description": "En esta guía vamos a aprender a instalar el programa GNS3. Mostraré todos los comandos que son necesarios y explicaré lo que hace, para que no instales cosas a lo loco.",
+      "cover": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1793697443051_rsvp5_cover_1793697443050_gns3-1.png?alt=media&token=9a437986-593b-4107-8585-6b6d4c68cd5e",
+      "coverImage": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1793697443051_rsvp5_cover_1793697443050_gns3-1.png?alt=media&token=9a437986-593b-4107-8585-6b6d4c68cd5e",
+      "icon": "🦎",
+      "createdAt": "2026-11-05T07:49:36.561Z",
+      "readTime": "121 min",
+      "tag": "PAR",
+      "topicId": "par-t3"
+    },
+    {
+      "id": "post_1793864885856",
+      "title": "Conectarse a GNS3 por WebClient y colaborar varias personas en el mismo proyecto",
+      "description": "En este artículo aprenderás como podemos colaborar varias personas en un mismo proyecto de GNS3. Aprenderás a montarlo tanto en clase, como en casa.",
+      "cover": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1793868835686_qsg9a_cover_1793868835379_Gemini_Generated_Image_qazrc2qazrc2qazr.webp?alt=media&token=de56b698-6203-412d-8e0a-197bd65023de",
+      "coverImage": "https://firebasestorage.googleapis.com/v0/b/alejandro-portafolio.firebasestorage.app/o/blog-images%2F1793868835686_qsg9a_cover_1793868835379_Gemini_Generated_Image_qazrc2qazrc2qazr.webp?alt=media&token=de56b698-6203-412d-8e0a-197bd65023de",
+      "icon": "💻️",
+      "createdAt": "2026-11-05T08:54:02.148Z",
+      "readTime": "13 min",
+      "tag": "PAR",
+      "topicId": "par-t3"
+    }
+  ]
+}

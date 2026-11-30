@@ -1,0 +1,75 @@
+.beta-rich-document { display: flow-root; min-width: 0; overflow-wrap: anywhere; }
+.beta-rich-document > :first-child,
+.beta-rich-document > span[id]:empty:first-child + :is(h1, h2, h3) { margin-top: 0; }
+.beta-rich-document > :last-child { margin-bottom: 0; }
+.beta-rich-document p { min-height: 1em; }
+.beta-rich-document > p { min-height: 1lh; }
+
+.article-content > :is(h1, h2, h3, p),
+.article-content > .beta-rich-document > :is(h1, h2, h3, p):not(:has(img)) {
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+}
+
+/* Match the spacing of legacy text blocks when text is inside an editing or reading wrapper. */
+.article-content > :is(.beta-rich-document, .editor-block):has(
+  > h1:nth-child(1 of :not(span[id]:empty)),
+  > .beta-rich-surface .beta-rich-document > h1:nth-child(1 of :not(span[id]:empty))
+) { --article-block-space: var(--article-before-h1); }
+.article-content > :is(.beta-rich-document, .editor-block):has(
+  > h2:nth-child(1 of :not(span[id]:empty)),
+  > .beta-rich-surface .beta-rich-document > h2:nth-child(1 of :not(span[id]:empty))
+) { --article-block-space: var(--article-before-h2); }
+.article-content > :is(.beta-rich-document, .editor-block):has(
+  > h3:nth-child(1 of :not(span[id]:empty)),
+  > .beta-rich-surface .beta-rich-document > h3:nth-child(1 of :not(span[id]:empty))
+) { --article-block-space: var(--article-before-h3); }
+.article-content > :is(.beta-rich-document, .editor-block):has(
+  > p:first-child,
+  > .beta-rich-surface .beta-rich-document > p:first-child
+):not(:has(img:not(.ProseMirror-separator))) { --article-block-space: var(--article-before-paragraph); }
+
+.beta-rich-document pre { background: var(--bg-surface); color: var(--text-main); padding: 12px; border-radius: 6px; overflow-x: auto; }
+.beta-rich-document pre code { border: 0; padding: 0; background: none; }
+.beta-rich-document li > p { margin: .2em 0; }
+.beta-rich-document img:not(.ProseMirror-separator) { display: inline-block; max-width: 100%; height: auto; vertical-align: middle; }
+.beta-rich-document .tableWrapper { max-width: 100%; overflow-x: auto; container: rich-table / inline-size; }
+.beta-rich-document table {
+  --table-paper-shade: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  border-collapse: collapse;
+  max-width: 100%;
+  table-layout: fixed;
+  margin-block: .8em;
+}
+.beta-rich-document :is(td, th) {
+  position: relative;
+  border: 1px solid var(--border-medium);
+  padding: 8px 10px;
+  text-align: start;
+  vertical-align: top;
+  min-width: 50px;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+}
+.beta-rich-document th { font-weight: 700; background-color: var(--bg-surface-raised); }
+.beta-rich-document :is(td, th) :where(p, strong) { color: inherit; }
+.article-content :is(.beta-rich-document, .beta-rich-surface) [style*="color:"] :where(strong, b) { color: inherit; }
+.beta-rich-document :is(td, th)[style*="background-color:"] {
+  background-image: linear-gradient(var(--table-paper-shade), var(--table-paper-shade));
+}
+/* Preserve fills paired with explicit foreground colors in the stored markup. */
+.beta-rich-document :is(td, th):is([style^="color:"], [style*=";color:"], [style*="; color:"]),
+.beta-rich-document :is(td, th):has([style^="color:"], [style*=";color:"], [style*="; color:"]) {
+  background-image: none;
+}
+@container rich-table (width < 40rem) {
+  .beta-rich-document table { width: 100%; }
+  .beta-rich-document table:has(> :is(thead, tbody, tfoot) > tr > :nth-child(4)) {
+    width: 40rem;
+    max-width: none;
+  }
+}
+.article-page .beta-rich-document [data-spoiler] { cursor: pointer; border-radius: 3px; color: transparent !important; background: var(--text-faint) !important; text-shadow: none; }
+.article-page .beta-rich-document [data-spoiler] * { visibility: hidden; }
+.article-page .beta-rich-document [data-spoiler][aria-expanded="true"] { color: inherit !important; background: var(--bg-subtle) !important; }
+.article-page .beta-rich-document [data-spoiler][aria-expanded="true"] * { visibility: visible; }

@@ -1,0 +1,36 @@
+{
+  "name": "mi-portfolio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "node scripts/build-public.js",
+    "build:editor-preview": "node scripts/build-editor-preview.js",
+    "deploy": "firebase deploy",
+    "check": "npm run build && node scripts/build-public.js --blog-function",
+    "check:sync": "node scripts/check-git-sync.cjs",
+    "setup:git": "node scripts/setup-git.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tiptap/core": "3.34.0",
+    "@tiptap/extension-highlight": "3.34.0",
+    "@tiptap/extension-image": "3.34.0",
+    "@tiptap/extension-subscript": "3.34.0",
+    "@tiptap/extension-superscript": "3.34.0",
+    "@tiptap/extension-table": "3.34.0",
+    "@tiptap/extension-text-align": "3.34.0",
+    "@tiptap/extension-text-style": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "playwright": "^1.63.0"
+  }
+}

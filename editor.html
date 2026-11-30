@@ -1,0 +1,793 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Laboratorio · Alejandro Caballero</title>
+  
+  <!-- Fuentes Limpias: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Estilos del Sistema -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/player.css">
+
+  <!-- Web Component Oficial para Emojis (100% Unicode, ultraligero) -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+
+  <style>
+    /* Estilos del Gate de Autenticación por PIN */
+    .pin-gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .pin-gate-card {
+      background: #121215;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 36px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .pin-gate-icon {
+      font-size: 32px;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    .pin-gate-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fafafa;
+      margin-bottom: 6px;
+    }
+    .pin-gate-sub {
+      font-size: 13.5px;
+      color: #a1a1aa;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+    .pin-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pin-input {
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fafafa;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+      font-family: var(--font-mono, monospace);
+      transition: border-color 0.2s ease;
+    }
+    .pin-input:focus {
+      border-color: #fafafa;
+    }
+    .pin-input.auth-field {
+      font-size: 14px;
+      text-align: left;
+      letter-spacing: 0;
+    }
+    .pin-help-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #71717a;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .pin-help-link:hover { color: #fafafa; }
+    .pin-btn-submit {
+      background: #fafafa;
+      color: #09090b;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+    .pin-btn-submit:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .pin-error {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+      display: none;
+    }
+    .pin-back-link {
+      display: inline-block;
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: #71717a;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .pin-back-link:hover {
+      color: #fafafa;
+    }
+  </style>
+</head>
+<body class="editor-page">
+
+  <!-- Pantalla de acceso al editor -->
+  <div id="pin-gate" class="pin-gate-overlay">
+    <div class="pin-gate-card">
+      <div class="pin-gate-icon">&#128274;</div>
+      <h1 class="pin-gate-title">Acceso al Editor</h1>
+      <p class="pin-gate-sub">Inicia sesi&oacute;n con la cuenta administradora.</p>
+      <form id="auth-form" class="pin-input-group" autocomplete="on">
+        <input type="email" id="auth-email" class="pin-input auth-field" placeholder="Correo electr&oacute;nico" autocomplete="username" required />
+        <input type="password" id="auth-password" class="pin-input auth-field" placeholder="Contrase&ntilde;a" autocomplete="current-password" required />
+        <button type="submit" class="pin-btn-submit">Entrar al Editor</button>
+      </form>
+      <div id="pin-error" class="pin-error">No se pudo iniciar sesi&oacute;n.</div>
+      <button type="button" id="auth-reset" class="pin-help-link">He olvidado mi contrase&ntilde;a</button>
+      <br>
+      <a href="index.html" class="pin-back-link">Volver a la web</a>
+    </div>
+  </div>
+  </div>
+
+  <!-- Header Superior del Editor -->
+  <header class="editor-header" id="editor-header" style="display: none;">
+    <div class="container editor-header-inner">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="index.html" class="btn-secondary" style="text-decoration: none;">← Volver a la web</a>
+        <span style="font-family: var(--font-mono, monospace); font-size: 11px; color: #a1a1aa; background: #18181b; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08);">
+          EDITOR
+        </span>
+      </div>
+
+      <div class="editor-actions">
+        <!-- Controles Deshacer / Rehacer -->
+        <div class="history-controls">
+          <button id="btn-undo" class="btn-history" type="button" title="Deshacer (Ctrl + Z)" disabled>↶</button>
+          <button id="btn-redo" class="btn-history" type="button" title="Rehacer (Ctrl + Y)" disabled>↷</button>
+        </div>
+
+        <button id="btn-new-post" class="btn-secondary" type="button" title="Crear una nueva entrada limpia desde cero">+ Nueva entrada</button>
+        <button id="btn-open-posts-modal" class="btn-secondary" type="button" title="Ver mis entradas creadas y borradores">
+          Mis Entradas <span id="posts-total-badge" class="drafts-count-badge">0</span>
+        </button>
+
+        <button id="btn-width-toggle" class="btn-secondary" type="button" title="Alternar entre contenido centrado y ancho completo">
+          <span id="width-toggle-icon">⇔</span>
+          <span id="width-toggle-text">Centrado</span>
+        </button>
+
+        <!-- Toggle de Visibilidad en Cabecera -->
+        <button id="btn-header-privacy" class="btn-visibility-header public" type="button" title="Haz clic para alternar entre Público y Privado">
+          <span class="status-dot">●</span>
+          <span id="header-privacy-text">Público</span>
+        </button>
+
+        <span id="autosave-status" style="font-family: var(--font-mono, monospace); font-size: 11.5px; color: #a1a1aa; display: flex; align-items: center; gap: 5px; margin-right: 8px;">
+          <span>✓</span>
+          <span>Borrador listo</span>
+        </span>
+        <button id="btn-lock-editor" class="btn-secondary" title="Cerrar sesión y bloquear editor">Cerrar sesión</button>
+        <a href="comments.html" class="btn-secondary" style="text-decoration:none;">Comentarios</a>
+        <button id="btn-publish-post" class="btn-publish">Guardar entrada</button>
+      </div>
+      <button id="btn-editor-menu" class="btn-editor-menu" type="button" aria-label="Abrir menú del editor" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner de Portada Panorámica (Estilo Notion) -->
+  <div id="editor-cover-wrapper" class="editor-cover-wrapper" style="display: none;">
+    <div class="editor-cover-img-container">
+      <img id="editor-cover-img" src="" alt="Portada del artículo" />
+      <div class="editor-cover-actions">
+        <button type="button" id="btn-change-cover" class="btn-cover-action">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          Cambiar portada
+        </button>
+        <button type="button" id="btn-remove-cover" class="btn-cover-action danger">
+          ✕ Quitar portada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Flotante de Formato (aparece al seleccionar texto) -->
+  <div id="format-toolbar" class="format-toolbar" style="display: none;" role="toolbar" aria-label="Formato de texto">
+    <!-- Grupo: estilo de texto -->
+    <div class="format-group">
+      <button type="button" class="format-btn" data-cmd="bold" title="Negrita (Ctrl + B)" aria-label="Negrita"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
+      <button type="button" class="format-btn" data-cmd="italic" title="Cursiva (Ctrl + I)" aria-label="Cursiva"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+      <button type="button" class="format-btn" data-cmd="underline" title="Subrayado (Ctrl + U)" aria-label="Subrayado"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg></button>
+      <button type="button" class="format-btn" data-cmd="strikeThrough" title="Tachado" aria-label="Tachado"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><path d="M17 6c-.86-1.67-2.44-2.5-4.76-2.5-3.21 0-5.24 1.37-5.24 3.25 0 1.63 1.07 2.53 2.62 3.05M6.84 15.51C7.34 19.34 9.15 20.5 12.24 20.5c3.21 0 5.26-1.35 5.26-3.25 0-1.13-.53-1.98-1.35-2.56"/></svg></button>
+    </div>
+
+    <span class="format-divider"></span>
+
+    <!-- Grupo: inline extra -->
+    <div class="format-group">
+      <button type="button" class="format-btn" data-cmd="code" title="Código inline (Ctrl + E)" aria-label="Código inline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></button>
+      <button type="button" class="format-btn" data-cmd="subscript" title="Subíndice" aria-label="Subíndice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 5 8 12"/></svg><span class="format-btn-tag sub">2</span></button>
+      <button type="button" class="format-btn" data-cmd="superscript" title="Superíndice" aria-label="Superíndice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 12 7"/></svg><span class="format-btn-tag sup">2</span></button>
+    </div>
+
+    <span class="format-divider"></span>
+
+    <!-- Grupo: listas -->
+    <div class="format-group">
+      <button type="button" class="format-btn" data-cmd="insertOrderedList" title="Lista numerada (Ctrl + Shift + 7)" aria-label="Lista numerada"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h2v4"/><path d="M6 10H4"/><path d="M4 14h2v4M6 17H4"/><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/></svg></button>
+      <button type="button" class="format-btn" data-cmd="insertUnorderedList" title="Lista con viñetas (Ctrl + Shift + 8)" aria-label="Lista con viñetas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg></button>
+      <button type="button" class="format-btn" id="btn-bullet-style" title="Cambiar estilo de viñeta / número" aria-label="Cambiar estilo de viñeta" style="display:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.5"/><path d="M12 12h9"/></svg></button>
+      <button type="button" class="format-btn" id="btn-list-outdent" title="Reducir nivel (Shift + Tab)" aria-label="Reducir nivel de lista" style="display:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="4" y2="19"/><path d="M21 12H10"/><path d="m14 8-4 4 4 4"/><path d="M9 5s-2 2-2 3.5S9 12 9 12"/><path d="M9 19s-2-2-2-3.5S9 12 9 12"/></svg></button>
+      <button type="button" class="format-btn" id="btn-list-indent" title="Aumentar nivel (Tab)" aria-label="Aumentar nivel de lista" style="display:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="5" x2="20" y2="19"/><path d="M3 12h11"/><path d="m10 8 4 4-4 4"/><path d="M15 5s2 2 2 3.5S15 12 15 12"/><path d="M15 19s2-2 2-3.5S15 12 15 12"/></svg></button>
+    </div>
+
+    <span class="format-divider"></span>
+
+    <!-- Grupo: color y resaltado -->
+    <div class="format-group">
+      <div class="color-picker-dropdown">
+        <button type="button" class="format-btn" id="btn-text-color-trigger" title="Color de texto" aria-label="Color de texto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 9.8 5.1a1 1 0 0 1 1.8 0L17.4 16"/><line x1="6.5" y1="11.5" x2="15" y2="11.5"/></svg>
+          <span class="format-btn-swatch" id="text-color-swatch" style="background:#60a5fa;"></span>
+        </button>
+        <div class="color-palette-popover" id="text-color-popover" style="display: none;">
+          <div class="palette-grid">
+            <span class="color-option" data-color="#fafafa" style="background:#fafafa;" title="Blanco"></span>
+            <span class="color-option" data-color="#f87171" style="background:#f87171;" title="Rojo"></span>
+            <span class="color-option" data-color="#fb923c" style="background:#fb923c;" title="Naranja"></span>
+            <span class="color-option" data-color="#fbbf24" style="background:#fbbf24;" title="Amarillo"></span>
+            <span class="color-option" data-color="#34d399" style="background:#34d399;" title="Verde"></span>
+            <span class="color-option" data-color="#60a5fa" style="background:#60a5fa;" title="Azul"></span>
+            <span class="color-option" data-color="#c084fc" style="background:#c084fc;" title="Púrpura"></span>
+            <span class="color-option" data-color="#a1a1aa" style="background:#a1a1aa;" title="Gris"></span>
+          </div>
+          <div class="palette-custom-row">
+            <input type="color" id="text-custom-color" class="custom-color-input" title="Color personalizado" value="#60a5fa" />
+            <span class="palette-custom-label">Personalizado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="color-picker-dropdown">
+        <button type="button" class="format-btn" id="btn-bg-color-trigger" title="Resaltado de fondo" aria-label="Resaltado de fondo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+        </button>
+        <div class="color-palette-popover" id="bg-color-popover" style="display: none;">
+          <div class="palette-grid">
+            <span class="highlight-option" data-bg="rgba(251, 191, 36, 0.3)" style="background:#fbbf24;" title="Amarillo"></span>
+            <span class="highlight-option" data-bg="rgba(52, 211, 153, 0.3)" style="background:#34d399;" title="Verde"></span>
+            <span class="highlight-option" data-bg="rgba(96, 165, 250, 0.3)" style="background:#60a5fa;" title="Azul"></span>
+            <span class="highlight-option" data-bg="rgba(248, 113, 113, 0.3)" style="background:#f87171;" title="Rojo"></span>
+            <span class="highlight-option" data-bg="rgba(192, 132, 252, 0.3)" style="background:#c084fc;" title="Púrpura"></span>
+          </div>
+          <div class="palette-custom-row">
+            <span class="highlight-option highlight-clear" data-bg="transparent" title="Quitar resaltado">✕</span>
+            <span class="palette-custom-label">Sin resaltado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span class="format-divider"></span>
+
+    <!-- Grupo: enlaces y limpiar -->
+    <div class="format-group">
+      <div class="link-picker-dropdown">
+        <button type="button" class="format-btn" id="btn-link-trigger" title="Enlace (Ctrl + K)" aria-label="Enlace">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <div class="link-popover" id="link-popover" style="display: none;">
+          <input type="url" id="link-url-input" class="link-url-input" placeholder="https://..." autocomplete="off" />
+          <div class="link-popover-actions">
+            <button type="button" id="btn-link-apply" class="link-action primary">Aplicar</button>
+            <button type="button" id="btn-link-remove" class="link-action">Quitar</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="format-btn" data-cmd="removeFormat" title="Limpiar formato" aria-label="Limpiar formato">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 7v13"/><path d="m15 15 5 5m0-5-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Espacio de Trabajo Documento Notion -->
+  <main class="editor-workspace" id="editor-workspace" style="display: none;">
+
+    <!-- Acciones rápidas estilo Notion (aparecen si falta portada, icono o descripción) -->
+    <div class="editor-notion-top-actions" id="editor-notion-top-actions">
+      <button type="button" id="btn-add-cover" class="notion-quick-btn" title="Añadir una imagen de portada al artículo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <span>Añadir portada</span>
+      </button>
+      <button type="button" id="btn-add-icon" class="notion-quick-btn" style="display: none;" title="Añadir un icono o emoji">
+        <span>😀</span> <span>Añadir icono</span>
+      </button>
+      <button type="button" id="btn-add-desc" class="notion-quick-btn" style="display: none;" title="Añadir descripción para la tarjeta">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="3" y1="6"/><line x1="15" x2="3" y1="12"/><line x1="17" x2="3" y1="18"/></svg>
+        <span>Añadir descripción</span>
+      </button>
+      <button type="button" id="btn-add-toc" class="notion-quick-btn" title="Añadir un índice automático al principio del artículo, con enlaces a cada sección">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span>Añadir índice</span>
+      </button>
+    </div>
+    
+    <div class="editor-meta-bar">
+      <!-- Icono del Post con selector y botón de quitar -->
+      <div class="editor-icon-row" id="editor-icon-row">
+        <div id="editor-icon" class="editor-icon-selector" title="Haz clic para elegir cualquier emoji">🐧</div>
+        <button type="button" id="btn-remove-icon" class="notion-icon-remove-btn" title="Quitar icono">✕</button>
+      </div>
+      
+      <!-- Título Editable -->
+      <input type="text" id="editor-title" class="editor-title-input" placeholder="Título de la entrada o tutorial..." />
+
+      <!-- Descripción personalizada para la tarjeta del blog (estilo Notion) -->
+      <div class="editor-desc-wrapper" id="editor-desc-wrapper">
+        <textarea id="editor-description" class="editor-description-input" rows="2" placeholder="Escribe una breve descripción para la tarjeta del blog (opcional)..."></textarea>
+        <button type="button" id="btn-remove-desc" class="notion-desc-remove-btn" title="Quitar descripción">✕</button>
+      </div>
+
+      <!-- Índice del documento (como la portada): panel de opciones + vista previa -->
+      <div id="toc-settings" class="editor-toc-box toc-card" style="display: none;">
+        <div class="toc-head">
+          <span class="toc-icon">☰</span>
+          <span class="toc-tag">ÍNDICE</span>
+          <span class="toc-auto-hint">AUTO · se rellena con los encabezados</span>
+          <div class="toc-controls">
+            <label class="toc-ctl" title="Profundidad del índice">
+              <span>Niveles</span>
+              <select class="toc-depth">
+                <option value="1">Solo h1</option>
+                <option value="2">h1 + h2</option>
+                <option value="3">h1 + h2 + h3</option>
+              </select>
+            </label>
+            <label class="toc-ctl" title="Números jerárquicos (1., 1.1, 1.1.1)">
+              <input type="checkbox" class="toc-numbered" checked><span>Números</span>
+            </label>
+            <label class="toc-ctl" title="Cada entrada salta a su sección (artículo publicado)">
+              <input type="checkbox" class="toc-linked" checked><span>Enlaces</span>
+            </label>
+            <label class="toc-ctl" title="Compacto (menos espacio)">
+              <input type="checkbox" class="toc-compact"><span>Compacto</span>
+            </label>
+            <label class="toc-ctl" title="Columnas">
+              <span>Cols</span>
+              <select class="toc-cols" style="width:auto;">
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </select>
+            </label>
+            <label class="toc-ctl" title="Colapsable (se cierra/abre)">
+              <input type="checkbox" class="toc-collapsible"><span>Colapsable</span>
+            </label>
+            <label class="toc-ctl" title="Color de acento">
+              <span style="font-size:10px;">Color</span>
+              <input type="color" class="toc-color" value="#38bdf8" style="width:24px;height:24px;border:none;border-radius:4px;cursor:pointer;padding:0;background:none;">
+            </label>
+            <button type="button" class="toc-style-toggle" title="Cambiar entre tarjeta con fondo y estilo fino">Estilo fino</button>
+            <button type="button" id="btn-remove-toc" class="toc-remove-btn" title="Quitar el índice">✕</button>
+          </div>
+        </div>
+        <input type="text" class="toc-title-input" placeholder="Título del índice (opcional)..." />
+        <div class="toc-preview"></div>
+        <div class="toc-counter"></div>
+      </div>
+      
+      <!-- Selector de Asignatura / Tag ASIR y Visibilidad (Público / Privado) -->
+      <div class="editor-tags-and-visibility">
+        <div id="editor-tags-row" class="editor-tags-row"></div>
+        <button type="button" id="btn-toggle-privacy" class="btn-visibility public" title="Haz clic para alternar entre Público y Privado">
+          <span id="privacy-icon">🌐</span>
+          <span id="privacy-label">Público</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenedor dinámico de Bloques -->
+    <div id="blocks-container" class="blocks-container"></div>
+
+    <div style="margin-top: 40px; padding: 16px; border-top: 1px dashed rgba(255,255,255,0.1); color: #71717a; font-size: 12.5px; font-family: var(--font-mono, monospace); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      <span>Escribe <strong>/</strong> en cualquier bloque de texto para abrir el menú de bloques.</span>
+      <span>Arrastra desde ⠿ para reordenar bloques.</span>
+    </div>
+  </main>
+
+  <section class="editor-moderation-shell" aria-labelledby="editor-moderation-title">
+    <div class="editor-moderation-inner">
+      <div class="editor-moderation-heading">
+        <div><span class="editor-kicker">COMUNIDAD</span><h2 id="editor-moderation-title">Comentarios y reacciones</h2><p>Modera la conversación sin salir del editor.</p></div>
+        <a class="btn-secondary btn-sm" href="comments.html">Abrir vista completa</a>
+      </div>
+      <div id="comments-moderation"><p class="moderation-empty">Comprobando sesión de administrador…</p></div>
+    </div>
+  </section>
+
+  <!-- Menú Flotante Slash Commands (Tipo Notion /) -->
+  <div id="slash-menu" class="slash-menu">
+    <div class="slash-header">Bloques Básicos</div>
+    <div class="slash-item" data-type="p" data-alias="p texto parrafo">
+      <span class="slash-item-icon">¶</span>
+      <span>Texto / Párrafo</span>
+    </div>
+    <div class="slash-item" data-type="h1" data-alias="h1 titulo encabezado1">
+      <span class="slash-item-icon">H1</span>
+      <span>Encabezado 1</span>
+    </div>
+    <div class="slash-item" data-type="h2" data-alias="h2 subtitulo encabezado2">
+      <span class="slash-item-icon">H2</span>
+      <span>Encabezado 2</span>
+    </div>
+    <div class="slash-item" data-type="h3" data-alias="h3 seccion encabezado3">
+      <span class="slash-item-icon">H3</span>
+      <span>Encabezado 3</span>
+    </div>
+
+    <div class="slash-header">Técnicos & Lab</div>
+    <div class="slash-item" data-type="interactive-lab" data-alias="lab interactive escena simulacion taller practica animacion">
+      <span class="slash-item-icon">🧪</span>
+      <span>Laboratorio Interactivo</span>
+    </div>
+    <div class="slash-item" data-type="troubleshooting" data-alias="troubleshooting error problema solucion fix fallo bug">
+      <span class="slash-item-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <span>Problema / Solución</span>
+    </div>
+    <div class="slash-item" data-type="code" data-alias="code terminal script bash">
+      <span class="slash-item-icon">&lt;/&gt;</span>
+      <span>Bloque de Código / Terminal</span>
+    </div>
+    <div class="slash-item" data-type="callout" data-alias="callout nota tip alerta advertencia">
+      <span class="slash-item-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+      <span>Callout / Nota Destacada</span>
+    </div>
+    <div class="slash-item" data-type="toggle" data-alias="toggle acordeon desplegable detalles">
+      <span class="slash-item-icon">▶</span>
+      <span>Toggle / Acordeón Desplegable</span>
+    </div>
+    <div class="slash-item" data-type="table" data-alias="table tabla subred ip">
+      <span class="slash-item-icon">▦</span>
+      <span>Tabla de Subredes / Datos</span>
+    </div>
+    <div class="slash-item" data-type="todo" data-alias="todo check tarea checklist">
+      <span class="slash-item-icon">☑</span>
+      <span>Checklist de Verificación</span>
+    </div>
+    <div class="slash-item" data-type="image" data-alias="image imagen foto captura">
+      <span class="slash-item-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
+      <span>Imagen / Captura de pantalla</span>
+    </div>
+    <div class="slash-item" data-type="video" data-alias="video mp4 clip youtube grabacion demostracion">
+      <span class="slash-item-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><polyline points="10 8 16 12 10 16 10 8"/></svg></span>
+      <span>Vídeo / Grabación</span>
+    </div>
+    <div class="slash-item" data-type="attachment" data-alias="insertar adjunto adjuntos pdf archivo archivos documento documentos fichero ficheros zip descarga">
+      <span class="slash-item-icon">📎</span>
+      <span>Insertar adjunto / PDF</span>
+    </div>
+    <div class="slash-item" data-type="columns" data-alias="columns columnas lado paralelo dividir split dos layout libre">
+      <span class="slash-item-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="12" x2="12" y1="3" y2="21"/></svg></span>
+      <span>2 Columnas libres (Escribe o pulsa /)</span>
+    </div>
+    <div class="slash-item" data-type="divider" data-alias="divider linea separador">
+      <span class="slash-item-icon">—</span>
+      <span>Línea Divisoria</span>
+    </div>
+  </div>
+
+  <!-- Modal Gestor de Entradas y Borradores -->
+  <div id="drafts-modal" class="drafts-modal-backdrop" style="display: none;">
+    <div class="drafts-modal-card">
+      <div class="drafts-modal-header">
+        <div class="drafts-modal-heading">
+          <h3 class="drafts-modal-title">Gestor de Entradas</h3>
+          <span class="drafts-modal-subtitle">Administra tus artículos publicados y borradores en progreso</span>
+          <div id="manager-stats" class="manager-stats"></div>
+        </div>
+        <div class="drafts-modal-header-actions">
+          <button id="btn-modal-clean-storage" type="button" class="btn-secondary btn-sm" title="Escanear y eliminar archivos huérfanos de Storage que ya no se usan">🧹 Limpiar Storage</button>
+          <button id="btn-modal-new-draft" type="button" class="btn-secondary btn-sm" title="Crear una nueva entrada desde cero">+ Nueva entrada</button>
+          <button id="btn-close-drafts-modal" type="button" class="btn-secondary btn-sm" title="Cerrar modal">✕</button>
+        </div>
+      </div>
+
+      <!-- Pestañas de Filtrado -->
+      <div class="drafts-modal-tabs">
+        <button type="button" id="tab-btn-published" class="modal-tab-btn active">
+          Publicadas (<span id="modal-published-count">0</span>)
+        </button>
+        <button type="button" id="tab-btn-drafts" class="modal-tab-btn">
+          Borradores (<span id="modal-drafts-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Barra de búsqueda, filtros y ordenación -->
+      <div class="manager-toolbar">
+        <div class="manager-kind-filters" role="group" aria-label="Tipo de contenido">
+          <button type="button" class="btn-secondary btn-sm" data-manager-kind="all" aria-pressed="true">Todos</button>
+          <button type="button" class="btn-secondary btn-sm" data-manager-kind="practice" aria-pressed="false">Prácticas</button>
+          <button type="button" class="btn-secondary btn-sm" data-manager-kind="entry" aria-pressed="false">Entradas de blog</button>
+        </div>
+        <div class="manager-search-wrapper">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="manager-search-input" class="manager-search-input" aria-label="Buscar entradas" placeholder="Buscar por título, descripción o contenido..." autocomplete="off" />
+        </div>
+        <select id="manager-tag-filter" class="manager-select" title="Filtrar por etiqueta">
+          <option value="all">Todas las etiquetas</option>
+          <option value="ISO">#ISO</option>
+          <option value="PAR">#PAR</option>
+          <option value="GBD">#GBD</option>
+          <option value="FH">#FH</option>
+          <option value="Scripts">#Scripts</option>
+        </select>
+        <select id="manager-sort-select" class="manager-select" title="Ordenar entradas">
+          <option value="updated">Más recientes</option>
+          <option value="created">Fecha de creación</option>
+          <option value="title">Título (A-Z)</option>
+          <option value="blocks">Más contenido</option>
+        </select>
+        <button type="button" id="manager-clear-filters" class="btn-secondary btn-sm" title="Limpiar búsqueda y filtros">Limpiar</button>
+      </div>
+
+      <!-- Contenedor de Entradas Publicadas -->
+      <div id="published-list-container" class="drafts-list-container">
+        <!-- Renderizado dinámico de posts publicados -->
+      </div>
+
+      <!-- Contenedor de Borradores -->
+      <div id="drafts-list-container" class="drafts-list-container" style="display: none;">
+        <!-- Renderizado dinámico de borradores -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Selector de Portada (Estilo Notion) -->
+  <div id="cover-modal" class="cover-modal-backdrop" style="display: none;">
+    <div class="cover-modal-card">
+      <div class="cover-modal-header">
+        <div class="cover-modal-tabs">
+          <button type="button" class="cover-tab-btn active" data-tab="presets">Predefinidos</button>
+          <button type="button" class="cover-tab-btn" data-tab="search">Buscar en la web</button>
+          <button type="button" class="cover-tab-btn" data-tab="upload">Subir archivo</button>
+          <button type="button" class="cover-tab-btn" data-tab="link">Enlace web</button>
+        </div>
+        <button type="button" id="btn-close-cover-modal" class="btn-close-cover-modal">✕</button>
+      </div>
+
+      <div class="cover-modal-body">
+        <!-- Pestaña 1: Predefinidos -->
+        <div id="cover-tab-presets" class="cover-tab-content active">
+          <div class="cover-presets-grid" id="cover-presets-grid"></div>
+        </div>
+
+        <!-- Pestaña 2: Buscar en la web -->
+        <div id="cover-tab-search" class="cover-tab-content">
+          <div class="cover-search-bar-row">
+            <div class="cover-search-input-wrapper">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="cover-search-input" placeholder="Buscar imágenes (ej: datacenter, linux, ciberseguridad, fibra óptica...)" autocomplete="off" />
+            </div>
+            <button type="button" id="btn-search-cover-web" class="btn-publish" style="padding: 0 16px;">Buscar</button>
+          </div>
+          <div class="cover-search-suggestions" id="cover-search-suggestions">
+            <span style="font-size: 11px; color: #71717a;">Sugerencias:</span>
+            <button type="button" class="suggestion-chip" data-query="datacenter server">Datacenter</button>
+            <button type="button" class="suggestion-chip" data-query="linux server">Linux</button>
+            <button type="button" class="suggestion-chip" data-query="cybersecurity security">Seguridad</button>
+            <button type="button" class="suggestion-chip" data-query="fiber optic network">Redes</button>
+            <button type="button" class="suggestion-chip" data-query="motherboard hardware">Hardware</button>
+            <button type="button" class="suggestion-chip" data-query="terminal coding">Código</button>
+          </div>
+          <div id="cover-search-results-grid" class="cover-presets-grid" style="margin-top: 14px; min-height: 200px;">
+            <div class="cover-search-placeholder">Escribe un término y pulsa Buscar o elige una sugerencia para explorar imágenes en la web.</div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Subir archivo a Firebase Storage -->
+        <div id="cover-tab-upload" class="cover-tab-content">
+          <div class="cover-dropzone" id="cover-dropzone">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p class="dropzone-text">Arrastra una imagen aquí o haz clic para subir</p>
+            <span class="dropzone-hint">Se subirá directamente a Firebase Storage (PNG, JPG, WebP)</span>
+            <input type="file" id="cover-file-input" accept="image/*" style="display: none;" />
+            <button type="button" class="btn-secondary btn-sm" id="btn-browse-cover">Seleccionar archivo</button>
+          </div>
+          <div id="cover-upload-progress" style="display: none; margin-top: 14px; text-align: center;">
+            <div class="cover-progress-bar"><div id="cover-progress-fill"></div></div>
+            <span id="cover-progress-text" style="font-size: 11.5px; color: #38bdf8; font-family: var(--font-mono);">Subiendo imagen...</span>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Enlace web -->
+        <div id="cover-tab-link" class="cover-tab-content">
+          <div class="cover-link-form">
+            <label for="cover-url-input" class="cover-input-label">Pega el enlace directo de la imagen:</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="url" id="cover-url-input" class="cover-url-input" placeholder="https://images.unsplash.com/photo-..." />
+              <button type="button" id="btn-apply-cover-url" class="btn-publish" style="white-space: nowrap;">Guardar en Storage</button>
+            </div>
+            <span class="cover-link-hint">La imagen se descargará y se guardará en Firebase Storage. No se guardará la URL externa.</span>
+            <div id="cover-url-preview-wrapper" style="display: none; margin-top: 14px;">
+              <span class="cover-input-label">Vista previa:</span>
+              <img id="cover-url-preview-img" class="cover-url-preview" src="" alt="Vista previa" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Explorador de Storage (imágenes y adjuntos) -->
+  <div id="media-picker-modal" class="media-picker-backdrop" style="display: none;">
+    <div class="media-picker-card">
+      <div class="media-picker-header">
+        <div>
+          <h3 id="media-picker-title" class="media-picker-title">Elegir imagen</h3>
+          <span id="media-picker-subtitle" class="media-picker-subtitle">Explora, busca, sube o elimina archivos de Firebase Storage</span>
+        </div>
+        <button type="button" id="btn-close-media-picker" class="btn-close-cover-modal" title="Cerrar">✕</button>
+      </div>
+
+      <div class="media-picker-tabs">
+        <button type="button" class="media-picker-tab active" data-media-tab="browse">🗂️ Explorar Storage</button>
+        <button type="button" class="media-picker-tab" data-media-tab="upload">⬆️ Subir archivo</button>
+        <button type="button" class="media-picker-tab" data-media-tab="url">🔗 Usar URL</button>
+      </div>
+
+      <div class="media-picker-body">
+        <section class="media-picker-panel active" data-media-panel="browse">
+          <div class="media-browser-toolbar">
+            <button type="button" id="btn-media-back" class="btn-secondary btn-sm" title="Subir un nivel">←</button>
+            <div id="media-breadcrumb" class="media-breadcrumb"></div>
+            <div class="manager-search-wrapper media-browser-search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="media-search-input" class="manager-search-input" placeholder="Buscar archivo..." autocomplete="off" />
+            </div>
+            <button type="button" id="btn-media-refresh" class="btn-secondary btn-sm" title="Recargar carpeta">↻</button>
+            <button type="button" id="btn-media-delete-all" class="btn-secondary btn-sm" title="Borrar los archivos seleccionados de esta vista" style="display:none; color:#f87171;">Borrar</button>
+          </div>
+          <div id="media-storage-grid" class="media-storage-grid">
+            <div class="media-picker-empty">Cargando archivos...</div>
+          </div>
+        </section>
+
+        <section class="media-picker-panel" data-media-panel="upload">
+          <div id="media-upload-dropzone" class="cover-dropzone media-upload-dropzone">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p class="dropzone-text" id="media-upload-text">Arrastra un archivo aquí o haz clic para seleccionarlo</p>
+            <span class="dropzone-hint" id="media-upload-hint">Se subirá directamente a Firebase Storage</span>
+            <input type="file" id="media-upload-input" style="display: none;" />
+            <button type="button" class="btn-secondary btn-sm" id="btn-browse-media-upload">Seleccionar archivo</button>
+          </div>
+          <div id="media-upload-progress" class="media-upload-progress" style="display: none;">
+            <div class="cover-progress-bar"><div id="media-upload-progress-fill"></div></div>
+            <span id="media-upload-progress-text">Subiendo archivo...</span>
+          </div>
+        </section>
+
+        <section class="media-picker-panel" data-media-panel="url">
+          <label for="media-url-input" class="cover-input-label">Pega el enlace directo del archivo:</label>
+          <div class="media-url-row">
+            <input type="url" id="media-url-input" class="cover-url-input" placeholder="https://..." />
+            <button type="button" id="btn-media-use-url" class="btn-publish">Guardar en Storage y usar</button>
+          </div>
+          <p class="cover-link-hint" id="media-url-hint">Descargaremos el archivo y lo guardaremos en Firebase Storage. Las URLs externas no se guardan en la entrada.</p>
+          <div id="media-url-preview-wrapper" style="display:none; margin-top:14px;">
+            <span class="cover-input-label">Vista previa:</span>
+            <img id="media-url-preview-img" class="cover-url-preview" src="" alt="Vista previa" />
+          </div>
+          <div id="media-url-progress" class="media-upload-progress" style="display:none;">
+            <div class="cover-progress-bar"><div id="media-url-progress-fill"></div></div>
+            <span id="media-url-progress-text">Guardando en Storage...</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="media-picker-footer">
+        <span id="media-picker-selection-hint">Haz clic en un archivo para usarlo en la entrada.</span>
+        <button type="button" class="btn-secondary btn-sm" id="btn-cancel-media-picker">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popover Selector de Emoji / Icono (Estilo Notion con emoji-picker-element) -->
+  <div id="emoji-popover" class="emoji-popover" style="display: none;">
+    <emoji-picker class="dark" id="notion-emoji-picker"></emoji-picker>
+    <div class="emoji-footer">
+      <button type="button" id="btn-popover-remove-icon" class="emoji-remove-btn">✕ Quitar icono</button>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <input type="text" id="emoji-custom-manual" placeholder="O pega/escribe símbolo..." style="background: #09090b; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; padding: 4px 8px; font-size: 11.5px; color: #fafafa; width: 155px; outline: none;" />
+        <button type="button" id="btn-apply-manual-emoji" class="btn-secondary btn-sm" style="padding: 3px 8px; font-size: 11px;">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación móvil del editor -->
+  <nav class="editor-mobile-bar" id="editor-mobile-bar" aria-label="Acciones del editor">
+    <button type="button" data-editor-mobile-action="menu" aria-label="Abrir opciones">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span>Menú</span>
+    </button>
+    <button type="button" data-editor-target="btn-open-posts-modal" aria-label="Mis entradas">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>Entradas</span>
+    </button>
+    <button type="button" data-editor-target="btn-new-post" aria-label="Nueva entrada">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Nueva</span>
+    </button>
+    <button type="button" class="primary" data-editor-target="btn-publish-post" aria-label="Guardar entrada">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      <span>Guardar</span>
+    </button>
+  </nav>
+
+  <div class="editor-mobile-sheet" id="editor-mobile-sheet" aria-hidden="true">
+    <div class="editor-mobile-sheet-backdrop" data-editor-sheet-close></div>
+    <div class="editor-mobile-sheet-card" role="dialog" aria-modal="true" aria-label="Opciones del editor">
+      <div class="editor-mobile-sheet-grip"></div>
+      <div class="editor-mobile-sheet-head">
+        <strong>Opciones</strong>
+        <button type="button" class="editor-mobile-sheet-close" data-editor-sheet-close aria-label="Cerrar">Cerrar</button>
+      </div>
+      <div class="editor-mobile-sheet-status">
+        <span class="editor-mobile-status-dot"></span>
+        <span id="editor-mobile-autosave">Borrador listo</span>
+      </div>
+      <div class="editor-mobile-sheet-list">
+        <button type="button" data-editor-target="btn-header-privacy">
+          <span>Visibilidad</span>
+          <strong id="editor-mobile-privacy-label">Público</strong>
+        </button>
+        <button type="button" data-editor-target="btn-width-toggle">
+          <span>Ancho del artículo</span>
+          <strong id="editor-mobile-width-label">Centrado</strong>
+        </button>
+        <button type="button" data-editor-target="btn-undo"><span>Deshacer</span></button>
+        <button type="button" data-editor-target="btn-redo"><span>Rehacer</span></button>
+        <button type="button" data-editor-target="btn-lock-editor" class="danger"><span>Cerrar sesión</span></button>
+      </div>
+      <a href="comments.html" class="editor-mobile-sheet-link">Comentarios y reacciones</a>
+      <a href="index.html" class="editor-mobile-sheet-link">Volver a la web</a>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs (Compat v8 para carga directa limpia) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+  <!-- Scripts de la Aplicación -->
+  <script src="js/config.js"></script>
+  <script src="js/firebase-service.js"></script>
+  <script src="js/vendor/purify.min.js"></script>
+  <script src="js/player/player-runtime.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/comments-moderation.js"></script>
+</body>
+</html>
+
+

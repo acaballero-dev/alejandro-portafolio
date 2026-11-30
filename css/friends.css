@@ -1,0 +1,27 @@
+/* Blogs amigos: mismo flujo y tonos que el resto del portfolio. */
+.friends-section .section-head { display: block; }
+.friends-intro { max-width: 760px; margin-top: 10px; }
+.friends-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: start; }
+.friend-card { position: relative; padding: 24px 20px 16px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface); }
+.friend-card::before { content: ''; position: absolute; top: 0; left: 20px; width: 28px; height: 2px; background: var(--text-secondary); opacity: .5; }
+.friend-profile { margin-bottom: 16px; }
+.friend-profile h3 { font-size: 20px; line-height: 1.4; }
+.friend-profile p { margin-top: 5px; color: var(--text-secondary); font-size: 14px; }
+.friend-banner { display: block; width: 260px; max-width: 100%; background: #000; }
+.friend-banner img { width: 100%; height: auto; image-rendering: pixelated; }
+.friend-note { margin-top: 16px; color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
+.friend-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; }
+.friend-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.friend-links a:hover { color: var(--text-main); }
+.friend-card a:focus-visible { outline: 2px solid var(--text-main); outline-offset: 4px; }
+.friend-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
