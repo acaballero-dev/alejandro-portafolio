@@ -144,7 +144,7 @@ async function buildEditorPreview(output = path.join(os.tmpdir(), 'portfolio-edi
   }
   const site = path.join(target, 'site');
   fs.mkdirSync(site, { recursive: true });
-  for (const file of ['favicon.svg', 'robots.txt', 'laboratorio-operacion-sombra.json', 'assets', 'data', 'css', 'js']) {
+  for (const file of ['favicon.svg', 'robots.txt', 'assets', 'css', 'js']) {
     fs.cpSync(path.join(repo, file), path.join(site, file), { recursive: true });
   }
   await buildEditorSite(site);

@@ -561,7 +561,6 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script src="js/config.js"></script>
   <script src="js/firebase-service.js"></script>
-  <script src="js/studio/demo-lab.js"></script>
 
   <!-- =================== EDITOR =================== -->
   <script>
@@ -1363,22 +1362,6 @@
         this.renderScenesSidebar();
         this.loadCurrentScene();
         this.save();
-      }
-      loadDemoLab() {
-        if (this.project && this.project.scenes && this.project.scenes.length > 0) {
-          if (!confirm('¿Deseas cargar el laboratorio completo "Operación Sombra" (32 escenas y 3 caminos)? Se reemplazará el proyecto actual.')) return;
-        }
-        if (window.OPERACION_SOMBRA_LAB) {
-          this.loadProjectFromData(window.OPERACION_SOMBRA_LAB);
-        } else {
-          fetch('data/laboratorio-operacion-sombra.json')
-            .then(res => res.json())
-            .then(data => this.loadProjectFromData(data))
-            .catch(err => {
-              console.error(err);
-              alert('No se pudo cargar automáticamente. Puedes importar el archivo "laboratorio-operacion-sombra.json" pulsando en 📂.');
-            });
-        }
       }
       handleImport(e) {
         const file = e.target.files[0];
@@ -2757,16 +2740,6 @@
       buildTemplatesMenu() {
         const menu = document.getElementById('tpl-menu');
         menu.innerHTML = '';
-
-        const labBtn = document.createElement('button');
-        labBtn.className = 'tpl-item';
-        labBtn.style.cssText = 'background: rgba(56, 189, 248, 0.12); border-bottom: 1px solid var(--border-subtle); margin-bottom: 6px; padding: 10px 12px;';
-        labBtn.innerHTML = '<span style="color:#38bdf8; font-weight:700;">🌟 Cargar Lab: Operación Sombra</span><small style="color:#94a3b8;">Laboratorio completo (32 escenas, 3 caminos)</small>';
-        labBtn.addEventListener('click', () => {
-          menu.classList.remove('open');
-          this.loadDemoLab();
-        });
-        menu.appendChild(labBtn);
 
         this.templateList().forEach(tpl => {
           const btn = document.createElement('button');

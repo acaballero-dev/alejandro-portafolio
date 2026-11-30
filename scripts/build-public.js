@@ -44,11 +44,10 @@ const files = [
   "studio.html",
   "favicon.svg",
   "robots.txt",
-  "sitemap.xml",
-  "laboratorio-operacion-sombra.json"
+  "sitemap.xml"
 ];
 
-const dirs = ["css", "js", "assets", "data"];
+const dirs = ["css", "js", "assets"];
 
 async function buildPublic() {
   fs.rmSync(outDir, { recursive: true, force: true });
