@@ -1,0 +1,30 @@
+/* The editor canvas and the published topic use the same available-width rules. */
+.published-topic-layout{container-type:inline-size;width:100%;min-width:0}
+.page-canvas .practice-card-live,.page-canvas .rich-content{min-width:0}
+.page-canvas .rich-content{overflow-wrap:anywhere}
+.page-canvas .rich-content table{display:block;max-width:100%;overflow-x:auto}
+.page-canvas .rich-content pre{max-width:100%;overflow-x:auto}
+.page-canvas .rich-content :is(iframe,video){max-width:100%}
+.page-canvas :is(.practices-title,.group-heading,.topic-file-title,.resource-link-title){overflow-wrap:anywhere}
+.page-canvas .topic-file-primary{max-width:100%}
+.page-canvas .resource-link{max-width:100%}
+@container(max-width:760px){
+  .page-canvas .practice-cards:not(.composition):not(.list){grid-template-columns:repeat(min(var(--cols,3),2),minmax(0,1fr))}
+  .page-canvas .columns-block{grid-template-columns:1fr!important}
+  .page-canvas .column-cell+.column-cell{border-left:0;padding-left:0}
+  .page-canvas .canvas-block[data-width]{width:100%}
+}
+@container(max-width:600px){
+  .page-canvas .topic-file{flex-wrap:wrap;gap:12px}
+  .page-canvas .topic-file-primary{flex-basis:100%}
+  .page-canvas .topic-file-actions{width:100%;padding-left:0}
+  .page-canvas .topic-file-actions a{flex:1;min-width:0}
+}
+@container(max-width:490px){
+  .page-canvas .practice-cards:not(.composition):not(.list){grid-template-columns:1fr}
+  .page-canvas .list .card-4col{grid-template-columns:1fr}
+  .page-canvas .list .card-4col-img{height:150px;min-height:0}
+  .page-canvas .card-4col[data-variant=horizontal],.page-canvas .card-4col[data-variant=compact]{grid-template-columns:1fr}
+  .page-canvas :is(.card-4col[data-variant=horizontal],.card-4col[data-variant=compact])>.card-4col-img{height:140px;min-height:0}
+  .page-canvas .resource-link[data-resource-view=pill]{border-radius:16px}
+}

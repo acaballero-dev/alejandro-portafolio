@@ -2,7 +2,8 @@ import { createRichTextEditor } from '../../editor-beta/rich-text.js';
 import { richMarkup } from '../../editor-beta/document.js';
 import { defaultPage, groupedPractices, pageKey, newId, safeImage, cardPlacement, topicFile } from './model.mjs';
 import data from './data.json';
-import {decorateCard,applyElementDesign,renderFile} from './rendering.mjs';
+import {decorateCard,applyElementDesign,renderFile,renderLink,decorateResourceBlock} from './rendering.mjs';
+import {resourceOptions} from './resources.mjs';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -113,6 +114,7 @@ function renderCanvas() {
   $('#blocks').replaceChildren();
   for(const b of page.blocks) {
     const wrap=document.createElement('section');wrap.className='canvas-block'+(selected===b.id?' selected':'');wrap.dataset.id=b.id;wrap.dataset.width=b.width||'full';
+    decorateResourceBlock(wrap,b);
     wrap.style.setProperty('--size',`${Number(b.size)||17}px`);wrap.style.setProperty('--space',`${Number(b.space)||0}px`);wrap.dataset.design=`block:${b.id}`;
     if(!reader)wrap.innerHTML=`<div class="block-actions admin"><button class="block-handle" draggable="true" title="Arrastrar bloque">⠿</button><button data-action="up" title="Subir bloque">↑</button><button data-action="down" title="Bajar bloque">↓</button><button data-action="duplicate" title="Duplicar bloque">⧉</button><button data-action="insert" title="Insertar después">＋</button></div>`;
     const content=document.createElement('div');wrap.append(content);
@@ -127,7 +129,7 @@ function renderCanvas() {
     if(b.type==='practices')content.innerHTML=renderPractices(b);
     if(b.type==='divider')content.innerHTML='<hr class="divider-block">';
     if(b.type==='link') {
-      const url=safeImage(b.url||'');content.innerHTML=url?`<a class="resource-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>${esc(b.title||'Recurso')}<small>${esc(new URL(url).hostname)}</small></span><span>↗</span></a>`:'<div class="image-empty">Añade la dirección del recurso en el panel lateral →</div>';
+      content.append(renderLink(document,b));
     }
     $('#blocks').append(wrap);
   }
@@ -202,6 +204,7 @@ function renderInspector() {
     if(b.type==='image') html+=imageFields(b);
     if(b.type==='file') html+=field('Título (opcional)','title',b.title||'')+'<label class="field-label" for="topic-file-upload">'+(b.file?'Reemplazar archivo':'Seleccionar archivo')+'</label><input id="topic-file-upload" type="file" data-file-upload accept="'+esc(window.blogProperties.fileAccept)+'"><p>PDF, documentos, texto, SQL o ZIP. Hasta 8 MB por archivo.</p>'+(b.file?'<p class="file-selection">'+esc(b.file.name)+' · '+esc(window.blogProperties.formatFileSize(b.file.size))+'</p><button class="wide-button" data-remove-file>Quitar archivo</button>':'');
     if(b.type==='link') html+=field('Nombre del recurso','title',b.title)+field('Dirección del enlace','url',b.url||'','url');
+    if(['file','link'].includes(b.type))html+=resourceControls(b);
     if(b.type==='columns') {
       html+=select('Número de columnas','cellCount',b.cells.length,[[2,'Dos'],[3,'Tres'],[4,'Cuatro']]);
       b.cells.forEach((cell,i)=>{html+=`<div class="subsection"><label class="field-label" for="cell-${i}">Columna ${i+1}</label><select id="cell-${i}" data-cell-type="${i}"><option value="text" ${cell.type==='text'?'selected':''}>Texto y formato</option><option value="image" ${cell.type==='image'?'selected':''}>Imagen</option></select>${cell.type==='image'?`<label class="field-label">Imagen (URL)</label><input type="url" data-cell-url="${i}" value="${esc(cell.url||'')}"><label class="field-label">O subir desde el equipo</label><input type="file" data-upload="${i}" accept="image/png,image/jpeg,image/webp,image/gif">`:''}</div>`;});
@@ -221,6 +224,16 @@ function makeCustom(b){
   b.cards=cards;b.layout='custom';b.view='cards';
 }
 function imageFields(b) { return field('Imagen (URL)','url',b.url||'','url')+'<label class="field-label">O subir desde el equipo</label><input type="file" data-upload="block" accept="image/png,image/jpeg,image/webp,image/gif">'+field('Texto alternativo','alt',b.alt||''); }
+function resourceControls(b){
+  const o=resourceOptions(b),file=b.type==='file';
+  const views=file?[['row','Fila clásica'],['tile','Icono y nombre debajo'],['compact','Fila compacta'],['minimal','Sin tarjeta']]:[['row','Lista clásica'],['card','Tarjeta'],['button','Botón'],['pill','Etiqueta redondeada']];
+  let html='<div class="subsection"><h3>Presentación del recurso</h3>'+select('Estilo','resourceView',o.view,views);
+  if(o.tile)html+=select('Tarjetas por fila','resourceColumns',o.columns,[[1,'Una'],[2,'Dos'],[3,'Tres'],[4,'Cuatro']])+select('Alineación','resourceAlign',o.align,[['left','Izquierda'],['center','Centrada'],['right','Derecha']]);
+  html+=check('Mostrar icono','resourceIcon',o.icon)+range('Tamaño del icono','resourceIconSize',o.iconSize,20,160)+field('Color del icono y acento','resourceColor',o.color,'color')+range('Redondeado de la tarjeta','resourceRadius',b.resourceRadius??(o.tile?12:8),0,40)+check(file?'Mostrar tipo y tamaño':'Mostrar dominio','resourceMetadata',o.metadata);
+  if(file)html+=check('Mostrar Abrir y Descargar','resourceActions',o.actions);
+  else html+=field('Símbolo (opcional)','resourceGlyph',b.resourceGlyph||'')+field('Descripción (opcional)','resourceDescription',b.resourceDescription||'','textarea');
+  return html+'</div>';
+}
 function openInsert() {
   const types=[['text','T','Texto','Una idea, un apunte o una explicación.'],['heading','H','Título','Un nuevo apartado para tu página.'],['callout','✳','Aviso','Destaca algo que conviene recordar.'],['image','▧','Imagen','Tu esquema, una captura o una portada.'],['columns','◫','Columnas','De dos a cuatro espacios en paralelo.'],['practices','▦','Prácticas automáticas','Tus publicaciones, siempre al día.'],['link','↗','Recurso','Un enlace que merece estar a mano.'],['file','PDF','Archivo','Adjunta un PDF, documento, SQL o ZIP.'],['divider','—','Separador','Un poco de aire entre tus ideas.']];
   $('#insert-options').innerHTML=types.map(([type,icon,title,desc])=>`<button class="insert-option" data-insert="${type}" ${type==='practices'&&currentPage().blocks.some(b=>b.type==='practices')?'disabled':''}><span class="option-icon">${icon}</span><span><strong>${title}</strong><small>${desc}</small></span></button>`).join('');$('#insert-dialog').showModal();
@@ -230,7 +243,7 @@ function insert(type) {
   defaults.file={title:'',file:null};
   if(!defaults[type])return;
   if(type==='practices'&&currentPage().blocks.some(b=>b.type==='practices'))return;
-  change(()=>{const list=currentPage().blocks;const index=selected?list.findIndex(b=>b.id===selected)+1:list.length;const b={id:newId(),type,width:'full',size:17,space:24,...clone(defaults[type])};list.splice(index,0,b);selected=b.id;panel='block';});$('#insert-dialog').close();
+  change(()=>{const list=currentPage().blocks;const index=selected?list.findIndex(b=>b.id===selected)+1:list.length;const b={id:newId(),type,width:'full',size:17,space:24,...clone(defaults[type])};list.splice(index,0,b);selected=b.id;elementSelection=null;panel='block';});$('#insert-dialog').close();
 }
 document.addEventListener('click',e=>{
   const preset=e.target.closest('[data-layout]');if(preset){change(()=>{const b=blockById();b.layout=preset.dataset.layout;b.view='cards';b.cards={};});return;}
@@ -274,8 +287,18 @@ $('#inspector-content').addEventListener('change',e=>{
   if(!fieldName)return;
   let value=e.target.type==='checkbox'?e.target.checked:e.target.value;
   if(fieldName==='url'&&value&&!safeImage(value)){toast('Usa una dirección http o https válida.');return;}
-  if(['size','space','cardSize','columns','cellCount','rowHeight','gap'].includes(fieldName))value=Number(value);
+  if(['size','space','cardSize','columns','cellCount','rowHeight','gap','resourceColumns','resourceIconSize','resourceRadius'].includes(fieldName))value=Number(value);
   change(()=>{const dest=panel==='page'?currentPage():b;if(!dest)return;if(fieldName==='cellCount'){while(dest.cells.length<value)dest.cells.push({type:'text',html:'<p>Escribe aquí…</p>'});dest.cells.length=value;}else dest[fieldName]=value;if(fieldName==='columns'||(fieldName==='view'&&value==='list'))dest.layout='uniform';});
+});
+// Text edits are saved while typing; their persistence does not depend on blur.
+let inspectorFrame;
+$('#inspector-content').addEventListener('input',e=>{
+  const name=e.target.dataset.field;if(!name||!['text','url','textarea','range','color','number'].includes(e.target.type))return;
+  if(name==='url'&&e.target.value&&!safeImage(e.target.value))return;
+  const dest=panel==='page'?currentPage():blockById();if(!dest)return;
+  if(Date.now()-textCheckpoint>1500){checkpoint();textCheckpoint=Date.now();}
+  dest[name]=['range','number'].includes(e.target.type)?Number(e.target.value):e.target.value;
+  save();cancelAnimationFrame(inspectorFrame);inspectorFrame=requestAnimationFrame(()=>renderCanvas());
 });
 $('#inspector-content').addEventListener('input',e=>{if(e.target.type==='range')e.target.previousElementSibling.querySelector('output').textContent=e.target.value+' px';});
 $('#inspector-content').addEventListener('input',e=>{

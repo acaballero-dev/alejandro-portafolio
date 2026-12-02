@@ -68,7 +68,7 @@ async function buildPublic() {
   await buildTopicSite(outDir,{live:true});
   await buildPublicLayout(outDir);
   const editorPath=path.join(outDir,'editor.html');
-  fs.writeFileSync(editorPath,fs.readFileSync(editorPath,'utf8').replace('        <!-- Toggle de Visibilidad en Cabecera -->','        <a class="btn-secondary" href="paginas/index.html">Páginas de prácticas</a>\n        <!-- Toggle de Visibilidad en Cabecera -->'));
+  fs.writeFileSync(editorPath,fs.readFileSync(editorPath,'utf8').replace('        <!-- Toggle de Visibilidad en Cabecera -->','        <a class="btn-secondary" href="/paginas/">Páginas de prácticas</a>\n        <!-- Toggle de Visibilidad en Cabecera -->'));
   for(const file of fs.readdirSync(outDir).filter(name=>name.endsWith('.html'))){
     const target=path.join(outDir,file);
     const html=fs.readFileSync(target,'utf8').replace(/((?:href|action)=["'])(blog|practicas|articulo|editor|studio|comments)\.html(?=[?"'#])/g,'$1/$2').replace(/(href=["'])index\.html(?=["'#])/g,'$1/');

@@ -5,6 +5,8 @@ const repo=path.resolve(__dirname,'../..');
 async function buildTopicSite(site,{live=false}={}){
   const dest=path.join(site,'paginas');await fs.mkdir(dest,{recursive:true});
   for(const file of ['index.html','pages.css'])await fs.copyFile(path.join(__dirname,file),path.join(dest,file));
+  await fs.appendFile(path.join(dest,'pages.css'),'\n'+await fs.readFile(path.join(__dirname,'resources.css'),'utf8'));
+  await fs.appendFile(path.join(dest,'pages.css'),'\n'+await fs.readFile(path.join(__dirname,'responsive.css'),'utf8'));
   if(live){
     let html=await fs.readFile(path.join(dest,'index.html'),'utf8');
     html=html.replace('<body>','<body class="topic-pages-live">').replace('Aplicar a esta prueba','Publicar página').replace('VISTA PREVIA','PÁGINAS').replace('Los visitantes solo ven el resultado.','Los visitantes solo ven lo publicado.').replace('Tus cambios se guardan en este navegador. Esta prueba no modifica tus artículos ni publica en la web real.','El borrador se guarda en este navegador. Publicar actualiza solo el diseño de esta página.').replace('Vista previa de diseño · Publicaciones de ejemplo','Vista previa de tu borrador');
@@ -27,7 +29,7 @@ async function buildPublicLayout(site){
   const css=await fs.readFile(path.join(__dirname,'pages.css'),'utf8');
   const variants=css.slice(css.indexOf('.page-canvas .practice-cards{gap:var(--tile-gap')).replaceAll('@container(', '@media(');
   await fs.mkdir(path.join(site,'css'),{recursive:true});
-  await fs.writeFile(path.join(site,'css/practice-layout.css'),await fs.readFile(path.join(__dirname,'public.css'),'utf8')+'\n'+variants);
+  await fs.writeFile(path.join(site,'css/practice-layout.css'),await fs.readFile(path.join(__dirname,'public.css'),'utf8')+'\n'+variants+'\n'+await fs.readFile(path.join(__dirname,'resources.css'),'utf8')+'\n'+await fs.readFile(path.join(__dirname,'responsive.css'),'utf8'));
 }
 module.exports={buildTopicSite,buildPublicLayout};
 if(require.main===module){const target=process.argv[2];if(!target){console.error("Indica la carpeta del sitio ya compilado.");process.exitCode=1;}else buildTopicSite(path.resolve(target),{live:true}).catch(error=>{console.error(error);process.exitCode=1;});}

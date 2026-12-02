@@ -1,16 +1,23 @@
 import {cardPlacement,safeImage,topicFile} from './model.mjs';
 import {richMarkup} from '../../editor-beta/document.js';
+import {decorateResource,decorateResourceBlock,documentIcon} from './resources.mjs';
+export {decorateResourceBlock} from './resources.mjs';
 
 export function renderFile(doc,block,{allowLocal=false}={}){
   const file=topicFile(block.file,{allowLocal});
   const card=doc.createElement('div');card.className='topic-file';
+  const options=decorateResource(card,block);
   if(!file){card.classList.add('image-empty');card.textContent=allowLocal?'Selecciona un archivo desde Personalizar →':'Archivo no disponible.';return card;}
   const properties=window.blogProperties;
   const icon=doc.createElement('span');icon.className='topic-file-icon';icon.setAttribute('aria-hidden','true');icon.textContent=properties.fileTypeLabel(file.name);
+  icon.hidden=!options.icon;
+  if(options.view==='tile')icon.replaceChildren(documentIcon(doc,properties.fileTypeLabel(file.name)));
   const info=doc.createElement('div');info.className='topic-file-info';
   const title=doc.createElement('strong');title.className='topic-file-title';title.textContent=block.title||file.name;
   const name=doc.createElement('span');name.className='topic-file-name';name.textContent=file.name;
   const metadata=doc.createElement('small');metadata.textContent=properties.fileTypeLabel(file.name)+' · '+properties.formatFileSize(file.size);
+  metadata.hidden=!options.metadata;
+  name.hidden=!options.metadata;
   info.append(title);if(block.title)info.append(name);info.append(metadata);
   let href=file.url;
   const view=doc.defaultView;
@@ -19,8 +26,24 @@ export function renderFile(doc,block,{allowLocal=false}={}){
     href=view.URL.createObjectURL(new view.Blob([bytes],{type:header.slice(5,header.indexOf(';'))}));card.dataset.localUrl=href;
   }
   const actions=doc.createElement('div');actions.className='topic-file-actions';
+  actions.hidden=!options.actions;
   for(const download of [false,true]){const link=doc.createElement('a');link.href=href;link.textContent=download?'Descargar':'Abrir ↗';link.setAttribute('aria-label',(download?'Descargar ':'Abrir ')+file.name);if(download)link.download=file.name;else{link.target='_blank';link.rel='noopener noreferrer';}actions.append(link);}
-  card.append(icon,info,actions);return card;
+  const primary=doc.createElement('a');primary.className='topic-file-primary';primary.href=href;primary.target='_blank';primary.rel='noopener noreferrer';primary.setAttribute('aria-label','Abrir '+file.name);primary.append(icon,info);
+  card.append(primary,actions);return card;
+}
+
+export function renderLink(doc,block){
+  const candidate=safeImage(block.url||'');
+  const url=/^https?:\/\//i.test(candidate)?candidate:'';
+  if(!url){const empty=doc.createElement('div');empty.className='image-empty';empty.textContent='Añade la dirección del recurso en el panel lateral.';return empty;}
+  const link=doc.createElement('a');link.className='resource-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  const options=decorateResource(link,block);
+  if(options.icon){const icon=doc.createElement('span');icon.className='resource-link-icon';icon.setAttribute('aria-hidden','true');const host=new URL(url).hostname;icon.textContent=String(block.resourceGlyph||(/(^|\.)(youtube\.com|youtu\.be)$/.test(host)?'▶':'🔗')).slice(0,20);link.append(icon);}
+  const copy=doc.createElement('span');copy.className='resource-link-copy';
+  const title=doc.createElement('strong');title.className='resource-link-title';title.textContent=block.title||'Recurso';copy.append(title);
+  if(block.resourceDescription){const description=doc.createElement('span');description.className='resource-link-description';description.textContent=String(block.resourceDescription).slice(0,2000);copy.append(description);}
+  if(options.metadata){const domain=doc.createElement('small');domain.textContent=new URL(url).hostname.replace(/^www\./,'');copy.append(domain);}
+  link.append(copy);return link;
 }
 
 export function applyElementDesign(node,design={},designs={}){
@@ -77,6 +100,7 @@ export function renderBlocks(doc,page,groups){
   const cell=(host,c)=>{if(c.type==='image'){const src=safeImage(c.url||'');if(src){const img=doc.createElement('img');img.className='block-image';img.src=src;img.alt=c.alt||'';host.append(img);}}else rich(host,c.html);};
   for(const b of page.blocks||[]){
     const wrap=doc.createElement('section');wrap.className='canvas-block';wrap.dataset.width=b.width||'full';wrap.dataset.design='block:'+b.id;
+    decorateResourceBlock(wrap,b);
     wrap.style.setProperty('--size',`${Number(b.size)||17}px`);wrap.style.marginBottom=`${Math.max(0,Math.min(100,+b.space||0))}px`;
     if(['text','heading'].includes(b.type))rich(wrap,b.html);
     if(b.type==='callout'){const box=doc.createElement('div');box.className='callout';rich(box,b.html);wrap.append(box);}
@@ -87,7 +111,7 @@ export function renderBlocks(doc,page,groups){
     }
     if(b.type==='divider'){const hr=doc.createElement('hr');hr.className='divider-block';wrap.append(hr);}
     if(b.type==='file')wrap.append(renderFile(doc,b));
-    if(b.type==='link'&&safeImage(b.url||'')){const a=doc.createElement('a');a.className='resource-link';a.href=safeImage(b.url);a.textContent=(b.title||'Recurso')+' ↗';a.target='_blank';a.rel='noopener noreferrer';wrap.append(a);}
+    if(b.type==='link')wrap.append(renderLink(doc,b));
     if(b.type==='practices'){
       if(b.title){const h=doc.createElement('h2');h.className='practices-title';h.textContent=b.title;wrap.append(h);}
       for(const group of groups){
