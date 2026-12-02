@@ -1,7 +1,7 @@
 import { messages } from './public-messages.js';
 import { mountLanguageRack } from './language-rack.js';
 
-const languages = ['es', 'en', 'fr', 'de'];
+const languages = ['es', 'en', 'fr', 'de', 'pt'];
 const storageKey = 'portfolio-interface-language';
 const originals = new WeakMap();
 const accessibleAttributes = ['aria-label', 'title', 'alt', 'placeholder'];
@@ -43,18 +43,18 @@ function localize(source) {
     const month = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'].indexOf(date[3].slice(0, 3));
     if (month >= 0) {
       const stamp = new Date(Number(date[4]), month, Number(date[2]));
-      value = (date[1] || '') + stamp.toLocaleDateString(language, { day: 'numeric', month: date[1] ? 'long' : 'short', year: 'numeric' });
+      value = (date[1] || '') + stamp.toLocaleDateString(language === "pt" ? "pt-PT" : language, { day: 'numeric', month: date[1] ? 'long' : 'short', year: 'numeric' });
     }
   }
   if (!value) {
     const patterns = [
-      [/^(\d+) práctica(s?)$/, ['$1 lab$2', '$1 TP', '$1 Übungen']],
-      [/^(\d+) comentario(s?)$/, ['$1 comment$2', '$1 commentaire$2', '$1 Kommentare']],
-      [/^([+−] \d+) respuestas$/, ['$1 replies', '$1 réponses', '$1 Antworten']],
-      [/^Tema (\d+)(.*)$/, ['Topic $1$2', 'Thème $1$2', 'Thema $1$2']],
-      [/^\+(\d+) anteriores$/, ['+$1 earlier', '+$1 précédentes', '+$1 frühere']],
-      [/^👁️ ([\d.,]+) visita(s?)$/, ['👁️ $1 view$2', '👁️ $1 visite$2', '👁️ $1 Aufrufe']],
-      [/^⏱️ (.+) de lectura$/, ['⏱️ $1 read', '⏱️ $1 de lecture', '⏱️ $1 Lesezeit']],
+      [/^(\d+) práctica(s?)$/, ['$1 lab$2', '$1 TP', '$1 Übungen', '$1 prática$2']],
+      [/^(\d+) comentario(s?)$/, ['$1 comment$2', '$1 commentaire$2', '$1 Kommentare', '$1 comentário$2']],
+      [/^([+−] \d+) respuestas$/, ['$1 replies', '$1 réponses', '$1 Antworten', '$1 respostas']],
+      [/^Tema (\d+)(.*)$/, ['Topic $1$2', 'Thème $1$2', 'Thema $1$2', 'Tema $1$2']],
+      [/^\+(\d+) anteriores$/, ['+$1 earlier', '+$1 précédentes', '+$1 frühere', '+$1 anteriores']],
+      [/^👁️ ([\d.,]+) visita(s?)$/, ['👁️ $1 view$2', '👁️ $1 visite$2', '👁️ $1 Aufrufe', '👁️ $1 visita$2']],
+      [/^⏱️ (.+) de lectura$/, ['⏱️ $1 read', '⏱️ $1 de lecture', '⏱️ $1 Lesezeit', '⏱️ $1 de leitura']],
     ];
     for (const [pattern, formats] of patterns) {
       if (pattern.test(key)) { value = key.replace(pattern, formats[index]); break; }
@@ -121,7 +121,7 @@ function visit(node, animate = false) {
 
 function setLanguage(next, animate = false) {
   language = next;
-  document.documentElement.lang = language;
+  document.documentElement.lang = language === "pt" ? "pt-PT" : language;
   visit(document.body, animate);
   updateTitle();
 }

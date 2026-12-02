@@ -48,3 +48,18 @@
 .friend-visit:hover, .friend-github:hover { color: var(--text-main); }
 .friend-card a:focus-visible { outline: 2px solid var(--text-main); outline-offset: 4px; }
 .friend-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.friend-github {
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-raised);
+}
+.friend-github:hover { background: var(--bg-surface); }
+.friend-github svg {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+}

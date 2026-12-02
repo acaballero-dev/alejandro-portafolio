@@ -1,6 +1,6 @@
 // The drawing uses a fixed coordinate system, so the cable follows its jack at
 // every responsive size. Only the four native buttons accept pointer or key input.
-const ports = [['es', 'Español'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch']];
+const ports = [['es', 'Español'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['pt', 'Português']];
 const portX = code => 37 + 48 * ports.findIndex(([id]) => id === code);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -57,7 +57,7 @@ export function mountLanguageRack(header, initial, commit) {
     plug.setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`);
     const rad = angle * Math.PI / 180;
     const tailX = x - 18 * Math.sin(rad), tailY = y + 18 * Math.cos(rad);
-    const path = `M${tailX} ${tailY} C${tailX} ${tailY + 22}, ${x + 8 + bend} ${66 + bend * .2}, ${x + 25 + bend} 64 S190 49, 226 66`;
+    const path = `M${tailX} ${tailY} C${tailX} ${tailY + 22}, ${x + 8 + bend} ${66 + bend * .2}, ${x + 25 + bend} 64 S238 49, 274 66`;
     for (const lead of leads) lead.setAttribute('d', path);
   }
   function select(code) {
@@ -65,7 +65,7 @@ export function mountLanguageRack(header, initial, commit) {
     target = null;
     active = code;
     const index = ports.findIndex(([id]) => id === code);
-    rack.setAttribute('aria-label', ['Idioma de la interfaz', 'Interface language', 'Langue de l’interface', 'Sprache der Oberfläche'][index]);
+    rack.setAttribute('aria-label', ['Idioma de la interfaz', 'Interface language', 'Langue de l’interface', 'Sprache der Oberfläche', 'Idioma da interface'][index]);
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.language === code)));
     delete rack.dataset.unplugged;
     paint(portX(code), restY);
