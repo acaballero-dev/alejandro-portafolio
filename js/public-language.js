@@ -151,7 +151,7 @@ function init() {
   const sync = () => {
     let next;
     try { next = localStorage.getItem(storageKey) || 'es'; } catch { return; }
-    if (next !== language && languages.includes(next)) { rack.select(next); setLanguage(next); }
+    if (next !== language && languages.includes(next)) { rack?.select(next); setLanguage(next); }
   };
   window.addEventListener('pageshow', sync);
   window.addEventListener('storage', sync);
