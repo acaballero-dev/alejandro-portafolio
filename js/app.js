@@ -589,7 +589,7 @@ class PortfolioApp {
         stack: ['Mates', 'Lengua', 'Inglés', 'Sociales']
       },
       {
-        id: 'smr',
+        id: 'smr1',
         imgKey: 'smr',
         type: 'period',
         category: 'estudios',
@@ -597,27 +597,58 @@ class PortfolioApp {
         side: 'top',
         cardAnchor: 'start',
         startDate: '2024-09-01',
-        endDate: '2026-06-30',
-        kindLabel: 'Grado Medio',
+        endDate: '2025-06-30',
+        kindLabel: '1º SMR',
         activeNow: false,
-        dateShort: 'Sep 2024 — Jun 2026',
-        title: 'CFGM Sistemas Microinformáticos y Redes',
-        footerText: 'Titulado en SMR',
+        dateShort: 'Sep 2024 — Jun 2025',
+        title: '1º CFGM Sistemas Microinformáticos y Redes',
+        footerText: '1º curso completado',
         where: 'Dos Hermanas / Sevilla',
-        statusText: 'Titulado',
+        statusText: 'Aprobado',
         metrics: [
-          { num: '2.000 h', lbl: 'Formación técnica' },
-          { num: '2 cursos', lbl: '2024 — 2026' },
+          { num: '1.000 h', lbl: 'Formación técnica' },
+          { num: '1 curso', lbl: '2024 — 2025' },
           { num: 'LAN & SO', lbl: 'Administrador de sistemas informáticos en red' }
         ],
-        callout: 'Dos cursos centrados en montaje de equipos, sistemas operativos en red, servicios Linux/Windows Server y cableado.',
-        story: 'En SMR asenté toda la base práctica de sistemas y redes: configuración de servicios DHCP/DNS, administración de usuarios, subredes, mantenimiento de hardware y resolución de incidencias reales.',
+        callout: 'Primer curso centrado en montaje de equipos, sistemas operativos en red, servicios Linux/Windows Server y cableado.',
+        story: 'En 1º SMR asenté la base práctica de sistemas y redes: configuración de servicios DHCP/DNS, administración de usuarios, subredes, mantenimiento de hardware y resolución de incidencias reales.',
         bullets: [
           'Montaje, diagnóstico y reparación de equipos microinformáticos.',
           'Administración de sistemas operativos monopuesto y en red.',
           'Configuración de redes locales, switches y servicios básicos.'
         ],
         stack: ['Linux Server', 'Windows Server', 'Redes LAN', 'Hardware']
+      },
+      {
+        id: 'smr2',
+        imgKey: 'smr',
+        type: 'period',
+        category: 'estudios',
+        accent: 'blue',
+        side: 'top',
+        cardAnchor: 'start',
+        startDate: '2025-09-01',
+        endDate: '2026-06-30',
+        kindLabel: '2º SMR',
+        activeNow: false,
+        dateShort: 'Sep 2025 — Jun 2026',
+        title: '2º CFGM Sistemas Microinformáticos y Redes',
+        footerText: 'Titulado en SMR',
+        where: 'Dos Hermanas / Sevilla',
+        statusText: 'Titulado',
+        metrics: [
+          { num: '1.000 h', lbl: 'Formación técnica' },
+          { num: '1 curso', lbl: '2025 — 2026' },
+          { num: 'FCT', lbl: 'Prácticas en empresa' }
+        ],
+        callout: 'Segundo curso con módulos avanzados y el periodo de prácticas en empresa (FCT).',
+        story: 'En 2º SMR profundicé en servicios de red, seguridad, aplicaciones web y realicé las prácticas en empresa (FCT) en Migasa, donde di el salto a tareas reales de soporte IT.',
+        bullets: [
+          'Servicios de red avanzados, seguridad y alta disponibilidad.',
+          'Implantación de aplicaciones web y bases de datos.',
+          'Prácticas en empresa (FCT): soporte IT, Active Directory, Microsoft 365, MDM.'
+        ],
+        stack: ['Linux Server', 'Windows Server', 'Redes LAN', 'Seguridad', 'Active Directory', 'Microsoft 365']
       },
       {
         id: 'practicas-fct',
