@@ -26,6 +26,10 @@ Para obtener un enunciado de una página de Moodle, conservar también listas, e
 
 ## Editor y publicación
 
+Para elegir portadas, comparar las imágenes candidatas al tamaño de una tarjeta. En Hardware funcionaron la salida de `ethtool` de la propia entrega y una foto de las manos colocando la CPU en el zócalo. Si el trabajo es escrito y describe un fallo, también se puede reproducir ese síntoma en una máquina virtual y capturar la pantalla real. Registrar en el informe qué imagen procede de la entrega, cuál se tomó después y la fuente y licencia de cualquier foto externa.
+
+Al sustituir únicamente una portada, abrir la entrada existente por su ID. Comparar después sus campos con el respaldo: los cambios esperados son `coverImage` y `updatedAt`. Si una pestaña abierta sigue mostrando la portada anterior, recargar la URL pública del tema antes de repetir la subida.
+
 Usar `/editor` y `/paginas/` con la barra final. Se pueden abrir directamente las páginas de temas mediante `?subject=<id real>&topic=<id real>`; tomar esos IDs del catálogo, sin adivinarlos.
 
 1. Abrir una entrada nueva antes de importar otro documento. Importar después del índice y esperar a que terminen las imágenes. El importador genera un borrador nuevo: registrar su URL real y terminar ese borrador antes de crear otro.
