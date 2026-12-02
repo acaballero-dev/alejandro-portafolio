@@ -17,6 +17,8 @@
 @container(max-width:600px){
   .page-canvas .topic-file{flex-wrap:wrap;gap:12px}
   .page-canvas .topic-file-primary{flex-basis:100%}
+  .page-canvas .topic-file[data-resource-view=tile]{flex-wrap:nowrap}
+  .page-canvas .topic-file[data-resource-view=tile] .topic-file-primary{flex-basis:auto}
   .page-canvas .topic-file-actions{width:100%;padding-left:0}
   .page-canvas .topic-file-actions a{flex:1;min-width:0}
 }

@@ -34,6 +34,8 @@ Usar `/editor` y `/paginas/` con la barra final. Se pueden abrir directamente la
 4. Seleccionar explícitamente el bloque nuevo antes de personalizarlo y comprobar que el panel corresponde a ese bloque. Verificar los enlaces en el contenido renderizado: una URL visible en el campo no prueba que haya llegado al borrador.
 5. Guardar la práctica con el servidor y esperar a «Entrada guardada» y a su URL con ID. El guardado reserva el slug. Publicar la página del tema aparte y comprobar la URL pública con JavaScript activado.
 
+Para revisar móvil, abrir la ruta real `/practicas?curso=…&asignatura=…&tema=…`: una copia HTML con otro nombre puede inicializar la pestaña Blog y dejar las prácticas ocultas. Comprobar todos los temas y las vistas «Todos», también a 320 px; las comprobaciones del HTML del servidor no sustituyen esta revisión. Verificar tarjetas, nombres largos, PDF, botones y tablas, sin desplazamiento horizontal de la página. En tarjetas PDF verticales, no aplicar el salto de fila de los archivos horizontales: `flex-wrap: wrap` puede mandar los botones a otra columna.
+
 El apartado inicial se ordena así: «Actividades», una frase breve y las tarjetas automáticas. Los PDF y enlaces van después. Para los estilos configurables de recursos, mantener la fila clásica como opción y comprobar también la vista elegida en móvil.
 
 Un cambio en Firebase no queda publicado por hacer un commit, y hacer un commit no hace push por sí mismo. Informar por separado del estado de datos, código, commit y despliegue. Si una operación falla, revisar la evidencia y usar una alternativa concreta; no repetir durante minutos el mismo intento ni afirmar que el trabajo está terminado sin abrir el resultado.
