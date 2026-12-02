@@ -81,8 +81,11 @@ export function decorateCard(a,b,index,designs={}){
   }
   if(place.variant==='poster')a.querySelector('.practice-card-topic')?.remove();
   const parts={cover:'.card-4col-img',title:'.card-4col-title',description:'.card-4col-desc',metadata:'.card-4col-header',tags:'.badge-label',date:'.card-4col-date',location:'.practice-card-topic',footer:'.card-4col-footer',readTime:'.card-4col-time',readMore:'.card-4col-readmore'};
+  const scale=(Number(b.size)||17)/17;
+  const fonts={title:place.variant==='poster'?23:place.variant==='minimal'?17:['horizontal','compact'].includes(place.variant)?14:13.5,description:place.variant==='horizontal'?11:12.5,tags:10,date:['horizontal','compact'].includes(place.variant)?9:11,location:10,footer:11};
   for(const [part,selector] of Object.entries(parts)){
     const node=a.querySelector(selector);if(!node)continue;node.dataset.design=`card:${id}:${part}`;
+    if(scale!==1&&fonts[part])node.style.fontSize=(fonts[part]*scale)+'px';
     if(part==='cover'&&!b.covers)node.classList.add('cover-hidden');
     if(part==='description'&&!b.descriptions)node.hidden=true;
     if(['metadata','location','footer'].includes(part)&&!b.metadata)node.hidden=true;
