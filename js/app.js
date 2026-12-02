@@ -627,6 +627,7 @@ class PortfolioApp {
         accent: 'blue',
         side: 'bottom',
         cardAnchor: 'start',
+        cardOffsetX: 26,
         startDate: '2025-09-01',
         endDate: '2026-06-30',
         kindLabel: '2º SMR',
@@ -778,7 +779,7 @@ class PortfolioApp {
         type: 'period',
         category: 'practicas',
         accent: 'grey',
-        side: 'top',
+        side: 'bottom',
         startDate: '2026-02-01',
         endDate: '2026-05-31',
         kindLabel: 'Prácticas · 2º SMR',
@@ -812,7 +813,7 @@ class PortfolioApp {
         type: 'point',
         category: 'proyectos',
         accent: 'red',
-        side: 'bottom',
+        side: 'top',
         date: '2026-02-12',
         kindLabel: 'App propia',
         activeNow: true,
@@ -924,7 +925,8 @@ class PortfolioApp {
       const numStr = String(idx + 1).padStart(2, '0');
       const miniTechs = item.stack.slice(0, 3).map(t => '<span class="mini-tech">' + t + '</span>').join('');
 
-      const cardHtml = '<div class="node-card spotlight-surface ' + item.side + (item.cardAnchor === 'start' ? ' anchor-start' : '') + '" role="button" tabindex="0">'
+      const cardOffsetStyle = item.cardOffsetX ? ' style="left:' + item.cardOffsetX + 'px;"' : '';
+      const cardHtml = '<div class="node-card spotlight-surface ' + item.side + (item.cardAnchor === 'start' ? ' anchor-start' : '') + '"' + cardOffsetStyle + ' role="button" tabindex="0">'
         + '<div class="node-card-media"><img src="' + (COVER_IMAGES[item.imgKey] || '') + '" alt="' + item.title + '" loading="lazy" />'
         + '<span class="media-index">' + numStr + '</span>'
         + '<span class="media-date">' + item.dateShort + '</span></div>'
@@ -940,7 +942,7 @@ class PortfolioApp {
         node.innerHTML = '<div class="period-segment ' + (item.activeNow ? 'is-active' : '') + '"></div>'
           + '<div class="period-endcap" style="left:0;"></div>'
           + '<div class="period-endcap" style="left:100%;"></div>'
-          + '<div class="period-connector ' + item.side + '"></div>'
+          + '<div class="period-connector ' + item.side + '"' + cardOffsetStyle + '></div>'
           + cardHtml;
       } else {
         node.style.left = item.x + 'px';
