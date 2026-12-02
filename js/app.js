@@ -610,8 +610,8 @@ class PortfolioApp {
           { num: '1 curso', lbl: '2024 — 2025' },
           { num: 'LAN & SO', lbl: 'Administrador de sistemas informáticos en red' }
         ],
-        callout: 'Primer curso centrado en montaje de equipos, sistemas operativos en red, servicios Linux/Windows Server y cableado.',
-        story: 'En 1º SMR asenté la base práctica de sistemas y redes: configuración de servicios DHCP/DNS, administración de usuarios, subredes, mantenimiento de hardware y resolución de incidencias reales.',
+        callout: 'Primer curso de SMR: montar equipos, instalar Windows y Linux, montar redes locales y configurar los servicios básicos.',
+        story: 'En 1º SMR empecé con la base de hardware y redes. La mayoría era taller: montar y reparar equipos, instalar sistemas operativos, configurar redes locales y los servicios de siempre (DHCP, DNS, usuarios).',
         bullets: [
           'Montaje, diagnóstico y reparación de equipos microinformáticos.',
           'Administración de sistemas operativos monopuesto y en red.',
@@ -625,7 +625,7 @@ class PortfolioApp {
         type: 'period',
         category: 'estudios',
         accent: 'blue',
-        side: 'top',
+        side: 'bottom',
         cardAnchor: 'start',
         startDate: '2025-09-01',
         endDate: '2026-06-30',
@@ -641,14 +641,14 @@ class PortfolioApp {
           { num: '1 curso', lbl: '2025 — 2026' },
           { num: 'FCT', lbl: 'Prácticas en empresa' }
         ],
-        callout: 'Segundo curso con módulos avanzados y el periodo de prácticas en empresa (FCT).',
-        story: 'En 2º SMR profundicé en servicios de red, seguridad, aplicaciones web y realicé las prácticas en empresa (FCT) en Migasa, donde di el salto a tareas reales de soporte IT.',
+        callout: 'Segundo curso de SMR: más redes y servicios, seguridad, aplicaciones web y las prácticas de empresa (FCT) en Migasa.',
+        story: 'En 2º SMR ya íbamos con más nivel: servicios de red, seguridad y aplicaciones web con sus bases de datos. Lo que más me marcó fue la FCT en Migasa, donde pasé de montar equipos a atender usuarios, tocar Active Directory y Microsoft 365 y resolver incidencias de verdad.',
         bullets: [
-          'Servicios de red avanzados, seguridad y alta disponibilidad.',
-          'Implantación de aplicaciones web y bases de datos.',
-          'Prácticas en empresa (FCT): soporte IT, Active Directory, Microsoft 365, MDM.'
+          'Servicios de red más avanzados, seguridad y algo de alta disponibilidad.',
+          'Aplicaciones web y bases de datos.',
+          'La FCT en Migasa: soporte a usuarios, Active Directory, Microsoft 365 y gestión de dispositivos.'
         ],
-        stack: ['Linux Server', 'Windows Server', 'Redes LAN', 'Seguridad', 'Active Directory', 'Microsoft 365']
+        stack: ['Linux Server', 'Windows Server', 'Seguridad', 'Active Directory', 'Microsoft 365']
       },
       {
         id: 'practicas-fct',
@@ -779,7 +779,6 @@ class PortfolioApp {
         category: 'practicas',
         accent: 'grey',
         side: 'top',
-        lane: 'up',
         startDate: '2026-02-01',
         endDate: '2026-05-31',
         kindLabel: 'Prácticas · 2º SMR',
