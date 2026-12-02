@@ -226,9 +226,10 @@ function makeCustom(b){
 function imageFields(b) { return field('Imagen (URL)','url',b.url||'','url')+'<label class="field-label">O subir desde el equipo</label><input type="file" data-upload="block" accept="image/png,image/jpeg,image/webp,image/gif">'+field('Texto alternativo','alt',b.alt||''); }
 function resourceControls(b){
   const o=resourceOptions(b),file=b.type==='file';
-  const views=file?[['row','Fila clásica'],['tile','Icono y nombre debajo'],['compact','Fila compacta'],['minimal','Sin tarjeta']]:[['row','Lista clásica'],['card','Tarjeta'],['button','Botón'],['pill','Etiqueta redondeada']];
+  const views=file?[['row','Fila clásica'],['tile','Tarjeta con icono'],['icon','Solo icono y nombre'],['compact','Fila compacta'],['minimal','Sin tarjeta']]:[['row','Lista clásica'],['card','Tarjeta'],['icon','Solo icono y nombre'],['button','Botón'],['pill','Etiqueta redondeada']];
   let html='<div class="subsection"><h3>Presentación del recurso</h3>'+select('Estilo','resourceView',o.view,views);
   if(o.tile)html+=select('Tarjetas por fila','resourceColumns',o.columns,[[1,'Una'],[2,'Dos'],[3,'Tres'],[4,'Cuatro']])+select('Alineación','resourceAlign',o.align,[['left','Izquierda'],['center','Centrada'],['right','Derecha']]);
+  if(o.plain)return html+range('Tamaño del icono','resourceIconSize',o.iconSize,20,160)+'</div>';
   html+=check('Mostrar icono','resourceIcon',o.icon)+range('Tamaño del icono','resourceIconSize',o.iconSize,20,160)+field('Color del icono y acento','resourceColor',o.color,'color')+range('Redondeado de la tarjeta','resourceRadius',b.resourceRadius??(o.tile?12:8),0,40)+check(file?'Mostrar tipo y tamaño':'Mostrar dominio','resourceMetadata',o.metadata);
   if(file)html+=check('Mostrar Abrir y Descargar','resourceActions',o.actions);
   else html+=field('Símbolo (opcional)','resourceGlyph',b.resourceGlyph||'')+field('Descripción (opcional)','resourceDescription',b.resourceDescription||'','textarea');

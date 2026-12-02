@@ -1,22 +1,23 @@
 const choices = {
-  file: ['row', 'tile', 'compact', 'minimal'],
-  link: ['row', 'card', 'button', 'pill'],
+  file: ['row', 'tile', 'icon', 'compact', 'minimal'],
+  link: ['row', 'card', 'icon', 'button', 'pill'],
 };
 const bounded = (value, fallback, min, max) => Number.isFinite(+value) ? Math.max(min, Math.min(max, +value)) : fallback;
 
 export function resourceOptions(block) {
   const views = choices[block.type] || choices.link;
   const view = views.includes(block.resourceView) ? block.resourceView : 'row';
-  const tile = view === 'tile' || view === 'card';
+  const plain = view === 'icon';
+  const tile = plain || view === 'tile' || view === 'card';
   const columns = Math.round(bounded(block.resourceColumns ?? (tile ? 3 : 1), 1, 1, 4));
   return {
-    view, tile, columns,
+    view, tile, plain, columns,
     iconSize: bounded(block.resourceIconSize ?? (tile ? 88 : block.type === 'file' ? view === 'compact' ? 30 : 44 : 36), 36, 20, 160),
     color: /^#[0-9a-f]{6}$/i.test(block.resourceColor || '') ? block.resourceColor : block.type === 'link' ? '#60a5fa' : '#ef4444',
     align: ['left', 'center', 'right'].includes(block.resourceAlign) ? block.resourceAlign : tile ? 'center' : 'left',
-    metadata: block.resourceMetadata !== false,
-    actions: block.resourceActions !== false,
-    icon: block.resourceIcon !== false,
+    metadata: !plain && block.resourceMetadata !== false,
+    actions: !plain && block.resourceActions !== false,
+    icon: plain || block.resourceIcon !== false,
   };
 }
 
@@ -63,4 +64,12 @@ export function documentIcon(doc, label) {
   text.textContent = label;
   svg.append(path, text);
   return svg;
+}
+
+export function linkIcon(doc, video = false) {
+  const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  const path=doc.createElementNS(ns,'path');
+  path.setAttribute('d',video?'M25 17 47 32 25 47Z':'M27 21l6-6a12 12 0 0 1 17 17l-9 9a12 12 0 0 1-17 0m13 2-6 6a12 12 0 0 1-17-17l9-9a12 12 0 0 1 17 0M24 40l16-16');
+  path.setAttribute('fill',video?'currentColor':'none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width',video?'2':'4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
 }

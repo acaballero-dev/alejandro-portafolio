@@ -1,6 +1,6 @@
 import {cardPlacement,safeImage,topicFile} from './model.mjs';
 import {richMarkup} from '../../editor-beta/document.js';
-import {decorateResource,decorateResourceBlock,documentIcon} from './resources.mjs';
+import {decorateResource,decorateResourceBlock,documentIcon,linkIcon} from './resources.mjs';
 export {decorateResourceBlock} from './resources.mjs';
 
 export function renderFile(doc,block,{allowLocal=false}={}){
@@ -12,13 +12,17 @@ export function renderFile(doc,block,{allowLocal=false}={}){
   const icon=doc.createElement('span');icon.className='topic-file-icon';icon.setAttribute('aria-hidden','true');icon.textContent=properties.fileTypeLabel(file.name);
   icon.hidden=!options.icon;
   if(options.view==='tile')icon.replaceChildren(documentIcon(doc,properties.fileTypeLabel(file.name)));
+  if(options.plain){
+    if(/\.pdf$/i.test(file.name)){const image=doc.createElement('img');image.src='/assets/icons/pdf-document.png';image.alt='';image.width=88;image.height=108;icon.replaceChildren(image);}
+    else icon.replaceChildren(documentIcon(doc,properties.fileTypeLabel(file.name)));
+  }
   const info=doc.createElement('div');info.className='topic-file-info';
-  const title=doc.createElement('strong');title.className='topic-file-title';title.textContent=block.title||file.name;
+  const title=doc.createElement('strong');title.className='topic-file-title';title.textContent=options.plain?file.name:block.title||file.name;
   const name=doc.createElement('span');name.className='topic-file-name';name.textContent=file.name;
   const metadata=doc.createElement('small');metadata.textContent=properties.fileTypeLabel(file.name)+' · '+properties.formatFileSize(file.size);
   metadata.hidden=!options.metadata;
   name.hidden=!options.metadata;
-  info.append(title);if(block.title)info.append(name);info.append(metadata);
+  info.append(title);if(!options.plain){if(block.title)info.append(name);info.append(metadata);}
   let href=file.url;
   const view=doc.defaultView;
   if(href.startsWith('data:')&&view?.URL.createObjectURL){
@@ -29,7 +33,7 @@ export function renderFile(doc,block,{allowLocal=false}={}){
   actions.hidden=!options.actions;
   for(const download of [false,true]){const link=doc.createElement('a');link.href=href;link.textContent=download?'Descargar':'Abrir ↗';link.setAttribute('aria-label',(download?'Descargar ':'Abrir ')+file.name);if(download)link.download=file.name;else{link.target='_blank';link.rel='noopener noreferrer';}actions.append(link);}
   const primary=doc.createElement('a');primary.className='topic-file-primary';primary.href=href;primary.target='_blank';primary.rel='noopener noreferrer';primary.setAttribute('aria-label','Abrir '+file.name);primary.append(icon,info);
-  card.append(primary,actions);return card;
+  card.append(primary);if(!options.plain)card.append(actions);return card;
 }
 
 export function renderLink(doc,block){
@@ -38,10 +42,10 @@ export function renderLink(doc,block){
   if(!url){const empty=doc.createElement('div');empty.className='image-empty';empty.textContent='Añade la dirección del recurso en el panel lateral.';return empty;}
   const link=doc.createElement('a');link.className='resource-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
   const options=decorateResource(link,block);
-  if(options.icon){const icon=doc.createElement('span');icon.className='resource-link-icon';icon.setAttribute('aria-hidden','true');const host=new URL(url).hostname;icon.textContent=String(block.resourceGlyph||(/(^|\.)(youtube\.com|youtu\.be)$/.test(host)?'▶':'🔗')).slice(0,20);link.append(icon);}
+  if(options.icon){const icon=doc.createElement('span');icon.className='resource-link-icon';icon.setAttribute('aria-hidden','true');const host=new URL(url).hostname,video=/(^|\.)(youtube\.com|youtu\.be)$/.test(host);if(options.plain)icon.append(linkIcon(doc,video));else icon.textContent=String(block.resourceGlyph||(video?'▶':'🔗')).slice(0,20);link.append(icon);}
   const copy=doc.createElement('span');copy.className='resource-link-copy';
   const title=doc.createElement('strong');title.className='resource-link-title';title.textContent=block.title||'Recurso';copy.append(title);
-  if(block.resourceDescription){const description=doc.createElement('span');description.className='resource-link-description';description.textContent=String(block.resourceDescription).slice(0,2000);copy.append(description);}
+  if(!options.plain&&block.resourceDescription){const description=doc.createElement('span');description.className='resource-link-description';description.textContent=String(block.resourceDescription).slice(0,2000);copy.append(description);}
   if(options.metadata){const domain=doc.createElement('small');domain.textContent=new URL(url).hostname.replace(/^www\./,'');copy.append(domain);}
   link.append(copy);return link;
 }
