@@ -15,11 +15,12 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 - Para Fundamentos de Hardware de 1.º ASIR, usar el curso de Moodle facilitado por Alejandro: `https://educacionadistancia.juntadeandalucia.es/centros/sevilla/course/view.php?id=2272`. No volver a pedir la dirección mientras siga siendo válida; localizar dentro la unidad solicitada.
 - En este equipo, los documentos de Hardware están en `/media/usuario/Ventoy/1ºASIR/Fundamentos de Hardware/`. Para la unidad 2, usar `Unidad 2. Hardware y componentes de los SI`: conservar allí los PDF descargables de Moodle y subir los seleccionados al blog con sus bytes originales. Añadir los enlaces útiles con su URL externa final, sin descargar las páginas ni los vídeos.
 - Respaldar con fecha los documentos de Firestore que puedan cambiar y conservar fuentes locales. Detectar importaciones previas para no duplicarlas.
+- Preparar por código el inventario, la lectura de documentos, los enunciados y los metadatos antes de abrir selectores de archivos. Reutilizar lo ya descargado y comprobado. Para el acceso a Moodle, los límites de archivos y el guardado del editor, consultar [el flujo de importación](references/flujo-de-importacion.md).
 
 ## Temario: página del tema
 
 - Separar **«Recursos y enlaces del temario»** de **«Actividades»**. Los apuntes y vídeos van en recursos; las prácticas reales, en el bloque automático de actividades del mismo tema.
-- En los temas 1 y 2 de Fundamentos de Hardware, colocar el bloque automático de prácticas primero, antes del texto introductorio y los recursos. Mantener el orden al guardar y comprobarlo en el lector.
+- En Fundamentos de Hardware, mostrar primero el apartado de actividades: título «Actividades», una frase introductoria breve y, justo debajo, el bloque automático de prácticas. Los recursos y enlaces van después. Mantener el orden al guardar y comprobarlo en el lector.
 - Descargar los PDF originales que falten a la carpeta local de ese tema, sin sustituir archivos diferentes del mismo nombre. Subirlos con el widget **Archivo** a Storage: nombre, tipo, tamaño y abrir/descargar. Conservar los bytes originales.
 - Para vídeos usar la URL externa final, no el intermediario de Moodle. No descargar vídeos ni convertir las diapositivas en una práctica.
 - Usar los bloques y ajustes del editor de páginas: estilo oscuro del blog, espaciado compacto y jerarquía clara. Preservar el diseño anterior y el funcionamiento de «Todos los temas».
@@ -38,6 +39,8 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 ## Propiedades
 
 Completar las respaldadas por fuentes: título, emoji, descripción, curso/asignatura/tema, etiquetas y colores existentes, estado, dificultad razonada, curso académico, modalidad individual/equipo, objetivo, requisitos, entorno, herramientas/versiones, competencias, autor, fecha del documento original, páginas del PDF, relacionadas y recursos externos útiles. Añadir propiedades propias cuando aporten información real.
+
+**Elegir y comprobar un emoji relacionado en cada práctica.** No dejar el pingüino que pone el editor por defecto. Ejemplos: 🔌 para carcasas y fuentes, 🧩 para placa base y CPU, 📡 para Wake-on-LAN y 🛠️ para diagnóstico de arranque. Guardarlo y comprobarlo en la ficha pública.
 
 No rellenar propiedades por completismo: deben aportar contexto al lector. En herramientas, nombrar las herramientas utilizadas, sin convertir bibliografía y catálogos en una lista de herramientas.
 

@@ -1,0 +1,39 @@
+# Preparar y publicar una importación
+
+## Preparación antes del editor
+
+Reunir primero los materiales y preparar un inventario local con destino real, fuente, nombre, tamaño, SHA-256, descripción, emoji y propiedades. Los materiales, respaldos y registros pertenecen a carpetas ignoradas o temporales; no al repositorio público. Conservar los originales del usuario. Si pide borrar las copias temporales, hacerlo después de verificar la publicación.
+
+Usar código para extraer texto, tablas, metadatos y archivos de los ODT/PDF, construir los enunciados y comprobar los resultados. Reservar la interfaz para los pasos que necesitan la sesión, el importador y el guardado reales. No dedicar ciclos a volver a buscar fuentes ya identificadas.
+
+Para respaldar el catálogo y los diseños públicos sin depender de una sesión, la respuesta HTML de `/practicas` contiene los JSON `practice-catalog` y `practice-page-layouts`. Las publicaciones públicas pueden consultarse con Firestore REST `documents:runQuery`, filtrando `isPrivate == false`. Esto es lectura: las escrituras conservan la autenticación y las comprobaciones de versión del editor.
+
+Moodle determina la unidad de cada tarea. Una carpeta local puede estar mal situada: en Hardware, «Placa base y microprocesador» pertenece a la unidad 2 aunque se encuentre dentro de la carpeta de la unidad 1. No mover ni duplicar los originales para corregir su clasificación pública.
+
+## Descargas y enlaces de Moodle
+
+- Entrar al curso guardado en la skill y hacer un inventario de la unidad. Distinguir recursos, enunciados, entregas y cuestionarios antes de descargar.
+- «Archivo» no significa necesariamente PDF: en Hardware hay un vídeo MP4 de RAM y un PDF de RAM con títulos muy parecidos. Comprobar el tipo real. No descargar vídeos.
+- Para un PDF que se abre en el visor, tomar la URL `pluginfile.php` observada y solicitar su descarga con `forcedownload=1`. Esperar a que termine, comprobar el encabezado PDF y conservar sus bytes. No encadenar intentos de descarga del visor que no producen un archivo.
+- Las páginas de tipo URL muestran el enlace externo final. Copiar ese destino, sin descargar el vídeo o la web y sin publicar el intermediario de Moodle.
+- El widget Archivo y los adjuntos admiten como máximo **8 MiB** por archivo. El manual `mb_manual_h410m-s2h-v3_e_1101_v3.pdf` ocupa 10.526.875 bytes: conservarlo localmente y usar el enlace público verificado de Gigabyte cuando no pueda adjuntarse. No recomprimir ni sustituir el original para sortear el límite.
+
+## Fuentes de las prácticas y enunciados
+
+Comprobar que el ODT contiene el trabajo realizado. El archivo `TareaWake-on-LAN.odt` es el enunciado del profesor, no la práctica de Alejandro y Claudia. El trabajo está en su PDF entregado. Si falta el ODT del trabajo, recuperar de ese PDF el texto y sus capturas, después de la portada y el índice, como contenido nativo editable. Guardar la procedencia en el registro local y adjuntar siempre el PDF original. No resolver ni reescribir la actividad.
+
+Para obtener un enunciado de una página de Moodle, conservar también listas, enlaces y tablas o imágenes del enunciado: extraer solo los párrafos puede omitir todas las preguntas de una lista. Usar la plantilla indicada en la skill, adaptar los encabezados de asignatura si contienen datos antiguos y renderizar todas las páginas del PDF exportado. No copiar al blog los encabezados de otra asignatura que arrastre una plantilla.
+
+## Editor y publicación
+
+Usar `/editor` y `/paginas/` con la barra final. Se pueden abrir directamente las páginas de temas mediante `?subject=<id real>&topic=<id real>`; tomar esos IDs del catálogo, sin adivinarlos.
+
+1. Abrir una entrada nueva antes de importar otro documento. Importar después del índice y esperar a que terminen las imágenes. El importador genera un borrador nuevo: registrar su URL real y terminar ese borrador antes de crear otro.
+2. Completar la clasificación, el emoji y las propiedades respaldadas por el trabajo. No asumir que una nueva importación hereda la ficha anterior. Comprobar las propiedades que ya existen antes de añadirlas otra vez.
+3. En una subida por navegador, iniciar la espera del selector **antes** de pulsar el botón, seleccionar el archivo por ruta absoluta y esperar a que aparezca su enlace guardado. Rellenar el campo o ver «Subiendo» no confirma la subida.
+4. Seleccionar explícitamente el bloque nuevo antes de personalizarlo y comprobar que el panel corresponde a ese bloque. Verificar los enlaces en el contenido renderizado: una URL visible en el campo no prueba que haya llegado al borrador.
+5. Guardar la práctica con el servidor y esperar a «Entrada guardada» y a su URL con ID. El guardado reserva el slug. Publicar la página del tema aparte y comprobar la URL pública con JavaScript activado.
+
+El apartado inicial se ordena así: «Actividades», una frase breve y las tarjetas automáticas. Los PDF y enlaces van después. Para los estilos configurables de recursos, mantener la fila clásica como opción y comprobar también la vista elegida en móvil.
+
+Un cambio en Firebase no queda publicado por hacer un commit, y hacer un commit no hace push por sí mismo. Informar por separado del estado de datos, código, commit y despliegue. Si una operación falla, revisar la evidencia y usar una alternativa concreta; no repetir durante minutos el mismo intento ni afirmar que el trabajo está terminado sin abrir el resultado.
