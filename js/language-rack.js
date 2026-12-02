@@ -107,6 +107,7 @@ export function mountLanguageRack(header, initial, commit) {
     const from = pose, started = performance.now();
     function finish() { select(code); commit(code); if (!reduced.matches) playTracking(canvas); }
     if (reduced.matches) { finish(); return; }
+    rack.dataset.unplugged = '';
     function move(now) {
       const t = Math.min(1, (now - started) / 900);
       if (t === 1) { finish(); return; }
@@ -116,7 +117,6 @@ export function mountLanguageRack(header, initial, commit) {
       const lift = Math.min(t / .12, 1, (1 - t) / .13);
       paint(from.x + (portX(code) - from.x) * u + loop * 12,
         from.y + (restY - from.y) * u + arc * 24 + lift * 6, loop * 28, arc * 37);
-      rack.toggleAttribute('data-unplugged', t > .08 && t < .9);
       frame = requestAnimationFrame(move);
     }
     frame = requestAnimationFrame(move);
