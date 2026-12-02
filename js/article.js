@@ -1,3 +1,5 @@
+import('./public-language.js');
+
 (function () {
   const titleSuffix = ' · Alejandro Caballero';
   const sdk = 'https://www.gstatic.com/firebasejs/8.10.1/';

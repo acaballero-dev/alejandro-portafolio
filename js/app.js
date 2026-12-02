@@ -1,4 +1,5 @@
 // Controlador de la Página Principal (One-Page Portfolio)
+import('./public-language.js');
 
 class PortfolioApp {
   constructor() {
@@ -56,10 +57,9 @@ class PortfolioApp {
       const email = emailSpan.textContent.trim();
       try {
         await navigator.clipboard.writeText(email);
-        const originalText = btn.textContent;
         btn.textContent = "✓ Copiado";
         setTimeout(() => {
-          btn.textContent = originalText;
+          btn.textContent = "Copiar";
         }, 2000);
       } catch (err) {
         window.location.href = `mailto:${email}`;

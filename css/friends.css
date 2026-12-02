@@ -11,11 +11,18 @@
 .friend-project { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .friend-banner { position: relative; display: block; width: 100%; aspect-ratio: 3.1; background: #000; }
 .friend-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .friend-banner { transition: transform 180ms ease-out; }
+  .friend-banner:focus-visible { transform: scale(1.04); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .friend-banner:hover { transform: scale(1.04); }
+}
 .friend-note { color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
 .friend-project .friend-visit { margin-top: auto; align-self: flex-start; }
 .friend-links { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
 .friend-visit,
-.friend-links a {
+.friend-github {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -26,6 +33,18 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.friend-visit:hover, .friend-links a:hover { color: var(--text-main); }
+.friend-github { display: flex; gap: 12px; padding: 8px 0; }
+.friend-github svg {
+  box-sizing: border-box;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-raised);
+  color: var(--text-main);
+}
+.friend-visit:hover, .friend-github:hover { color: var(--text-main); }
 .friend-card a:focus-visible { outline: 2px solid var(--text-main); outline-offset: 4px; }
 .friend-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

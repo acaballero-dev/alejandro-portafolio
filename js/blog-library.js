@@ -1,3 +1,5 @@
+import('./public-language.js');
+
 (function(){
   document.addEventListener('DOMContentLoaded',()=>{
     const tabs=document.querySelector('.blog-section-tabs'),blog=document.getElementById('articulos'),practices=document.getElementById('practicas');
