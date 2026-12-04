@@ -23,19 +23,24 @@ function dockIndicators() {
   }
 }
 
-export function showApp(id, focus = true) {
+export function showApp(id) {
   const win = document.getElementById(id);
   setOverview(false);
   win.hidden = false;
   win.dataset.open = 'true';
   focusWindow(win);
   dockIndicators();
-  if (focus) (win.querySelector('[aria-selected="true"]') || win.querySelector('.file-navigation button:not(:disabled)') || win.querySelector('button')).focus({ preventScroll: true });
+  const control = win.querySelector('[aria-selected="true"]') ||
+    win.querySelector('.toolbar [data-command="local"], .file-navigation button:not(:disabled)');
+  control?.focus({ preventScroll: true });
 }
 
 function hideWindow(win, close) {
   win.hidden = true;
-  if (close) win.dataset.open = 'false';
+  if (close) {
+    win.dataset.open = 'false';
+    setMaximized(win, false);
+  }
   if (close && win.id === 'ide') document.dispatchEvent(new Event('closeide'));
   const other = windows.find(item => !item.hidden);
   focusWindow(other);
@@ -46,7 +51,11 @@ function hideWindow(win, close) {
 
 export function maximize(win) {
   if (mobile.matches) return;
-  const max = win.classList.toggle('maximized');
+  setMaximized(win, !win.classList.contains('maximized'));
+}
+
+function setMaximized(win, max) {
+  win.classList.toggle('maximized', max);
   const label = (max ? 'Restaurar ' : 'Maximizar ') + (win.id === 'ide' ? 'Thonny' : 'Archivos');
   const button = win.querySelector('[data-win="max"]');
   button.title = label;
@@ -70,7 +79,7 @@ for (const win of windows) {
   }
   const header = win.querySelector('.titlebar');
   let drag = null;
-  header.addEventListener('dblclick', event => { if (!event.target.closest('button')) maximize(win); });
+  header.addEventListener('dblclick', event => { if (!event.target.closest('a, button')) maximize(win); });
   header.addEventListener('pointerdown', event => {
     if (event.button !== 0 || event.target.closest('a, button') || win.classList.contains('maximized') || mobile.matches) return;
     drag = { x: event.clientX - win.offsetLeft, y: event.clientY - win.offsetTop };

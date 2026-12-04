@@ -305,9 +305,8 @@ function tick() {
 tick();
 setInterval(tick, 15000);
 pickPane('editor');
-maximize($('#ide'));
-showApp('ide', false);
-commandsState();
+renderFolder();
+renderEditor();
 
 try {
   const response = await fetch('catalogo.json');
@@ -327,7 +326,5 @@ try {
   renderEditor();
   if (!running() && !$('#output').hasChildNodes()) resetConsole();
 } catch {
-  renderEditor();
-  renderFolder();
   toast('No se pudo cargar la carpeta. Puedes abrir un .py del equipo.');
 }

@@ -32,13 +32,51 @@ button img { pointer-events: none; }
 .system-bar { height: 34px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 16px; background: #151519; color: #fafafa; font-weight: 650; font-size: 13px; user-select: none; }
 .system-bar button { padding: 3px 9px; display: flex; align-items: center; gap: 7px; border-radius: 20px; }
 .system-bar button:hover { background: #35353b; }
-.system-action { justify-self: start; }
+.system-nav { display: flex; align-items: center; gap: 7px; justify-self: start; }
+.system-nav .back-to-subject { color: #e0e4eb; }
 .workspace-pill { width: 14px; height: 5px; background: currentColor; border-radius: 6px; margin-right: 2px; }
 #clock { font-variant-numeric: tabular-nums; }
 #system-info { justify-self: end; }
 #system-info .icon { width: 15px; height: 15px; }
 .workspace { position: relative; height: calc(100% - 34px); overflow: hidden; isolation: isolate; }
 .debian-mark { position: absolute; width: clamp(72px,7vw,110px); right: 3%; bottom: 3%; opacity: .84; pointer-events: none; user-select: none; }
+.pc-startup { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pc-startup {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 23px;
+    color: #d5e5fb;
+    background: radial-gradient(ellipse at 50% 46%, #172737, #090a0d 62%);
+    pointer-events: none;
+    animation: pc-wake 690ms ease-in-out both;
+  }
+  .pc-startup img { width: clamp(100px, 12vw, 154px); animation: pc-logo 530ms cubic-bezier(.16, 1, .3, 1) both; }
+  .pc-startup span {
+    width: clamp(76px, 11vw, 128px);
+    height: 2px;
+    background: #a9cbef;
+    box-shadow: 0 0 14px #9dccff;
+    animation: pc-scan 530ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes pc-wake {
+    0%, 46% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  @keyframes pc-logo {
+    from { opacity: 0; transform: translateY(6px) scale(.96); }
+    70%, to { opacity: 1; transform: none; }
+  }
+  @keyframes pc-scan {
+    from { opacity: 0; transform: scaleX(.04); }
+    35% { opacity: 1; }
+    to { opacity: .8; transform: scaleX(1); }
+  }
+}
 .shortcuts { position: absolute; left: 15px; top: 24px; display: grid; gap: 13px; }
 .shortcuts button { width: 84px; min-height: 82px; display: grid; align-content: center; justify-items: center; gap: 5px; border-radius: 9px; color: white; font-size: 13px; font-weight: 600; text-shadow: 0 1px 5px #000; }
 .shortcuts img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 3px #0006); }
@@ -199,6 +237,9 @@ dialog small, dialog a { display: block; margin-top: 10px; }
 @media (max-width: 720px) {
   .system-bar { height: 31px; padding: 0 4px; font-size: 11.5px; }
   .system-bar button { padding: 4px 7px; gap: 4px; }
+  .system-nav { gap: 0; }
+  .system-nav .back-to-subject { padding-inline: 5px; font-size: 11px; }
+  .system-nav .workspace-pill { display: none; }
   .workspace { height: calc(100% - 31px); }
   .shortcuts { top: 15px; }
   .debian-mark { width: 55px; right: 10px; bottom: 12px; }

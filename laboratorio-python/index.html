@@ -13,7 +13,10 @@
 </head>
 <body>
   <header class="system-bar">
-    <button id="activities" class="system-action" type="button" aria-expanded="false" aria-controls="overview"><span class="workspace-pill"></span>Actividades</button>
+    <div class="system-nav">
+      <a class="back-to-subject" href="/practicas?curso=asir1&amp;asignatura=lmsgi" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
+      <button id="activities" class="system-action" type="button" aria-expanded="false" aria-controls="overview"><span class="workspace-pill"></span>Actividades</button>
+    </div>
     <time id="clock"></time>
     <button id="system-info" aria-label="Información del laboratorio" title="Información del laboratorio">
       <svg class="icon"><use href="assets/iconos.svg#wifi"/></svg>
@@ -29,7 +32,7 @@
       <button data-app="ide"><img src="assets/thonny.png" alt=""><span>Thonny</span></button>
     </nav>
 
-    <section id="ide" class="window ide-window" aria-label="Thonny">
+    <section id="ide" class="window ide-window" aria-label="Thonny" hidden>
       <header class="titlebar" data-window="ide">
         <a class="back-to-subject" href="/practicas?curso=asir1&amp;asignatura=lmsgi" title="Volver a la asignatura" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
         <span class="window-caption" id="caption">Thonny</span>
@@ -149,6 +152,11 @@
       <button id="dock-activities" aria-label="Mostrar actividades" title="Actividades"><svg class="icon"><use href="assets/iconos.svg#apps"/></svg></button>
     </nav>
   </main>
+
+  <div class="pc-startup" aria-hidden="true">
+    <img src="assets/debian.svg" alt="">
+    <span></span>
+  </div>
 
   <dialog id="about">
     <header><img src="assets/thonny.png" alt=""><h2>Laboratorio de Python</h2><button id="close-about" aria-label="Cerrar información"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button></header>

@@ -1,6 +1,27 @@
 import('./public-language.js');
 
 (function(){
+  const pc = document.getElementById('practice-pc');
+  if (pc) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let launchTimer;
+    const clearLaunch = () => {
+      clearTimeout(launchTimer);
+      launchTimer = undefined;
+      document.body.classList.remove('pc-launching');
+    };
+    pc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || reducedMotion.matches) return;
+      event.preventDefault();
+      if (launchTimer !== undefined) return;
+      document.body.classList.add('pc-launching');
+      launchTimer = setTimeout(() => location.assign(pc.href), 150);
+    });
+    window.addEventListener('pagehide', clearLaunch);
+    window.addEventListener('pageshow', clearLaunch);
+  }
+
   document.addEventListener('DOMContentLoaded',()=>{
     const tabs=document.querySelector('.blog-section-tabs'),blog=document.getElementById('articulos'),practices=document.getElementById('practicas');
     if(!tabs||!blog||!practices)return;
