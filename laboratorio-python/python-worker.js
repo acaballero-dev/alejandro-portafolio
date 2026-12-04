@@ -1,6 +1,5 @@
 /* Each run gets a fresh filesystem, interpreter and Thonny backend. */
 const root = new URL('./', self.location.href);
-const home = '/home/alejandro/Python3';
 const outputLimit = 64000;
 let written = 0;
 let pending = [];
@@ -47,6 +46,7 @@ async function getAsset(name) {
 
 self.onmessage = async ({ data }) => {
   try {
+    const home = '/home/alejandro/' + data.folderName;
     importScripts(new URL('runtime/pyodide.js', root).href);
     const [python, archive, bridge] = await Promise.all([
       loadPyodide({ indexURL: new URL('runtime/', root).href }),

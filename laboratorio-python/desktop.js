@@ -5,7 +5,8 @@ import { showApp, maximize, setOverview } from './windows.js';
 const $ = selector => document.querySelector(selector);
 const files = new Map();
 const openTabs = [];
-const expanded = new Set(['Cadenas']);
+const expanded = new Set();
+const folderName = $('#folder-name').textContent;
 const localGroup = 'Del equipo';
 const menus = [...document.querySelectorAll('.menubar details')];
 let current = '';
@@ -128,12 +129,17 @@ function renderEditor() {
     source.setAttribute('aria-label', 'Código de ' + f.name + ', solo lectura');
     tabs.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } else {
-    source.replaceChildren(element('p', 'Abre un archivo desde el explorador.', 'empty'));
+    const empty = element('div', undefined, 'empty-editor');
+    const open = button(files.size ? 'Abrir explorador' : 'Abrir un .py del equipo…',
+      files.size ? commands.files : commands.local);
+    open.textContent = open.getAttribute('aria-label');
+    empty.append(icon('thonny.png'), element('p', 'Ningún archivo abierto'), open);
+    source.replaceChildren(empty);
     $('#line-count').textContent = '';
     source.setAttribute('aria-label', 'Editor sin archivos abiertos');
   }
-  $('#caption').textContent = f?.name || 'Python3';
-  $('#file-status').textContent = f ? '~/Python3/' + f.path : '~/Python3';
+  $('#caption').textContent = f?.name || folderName;
+  $('#file-status').textContent = '~/' + folderName + (f ? '/' + f.path : '');
   renderTree();
   commandsState();
 }
@@ -142,8 +148,8 @@ function renderFolder(name = folder) {
   const grid = $('#file-grid');
   const crumbs = $('#crumbs');
   grid.replaceChildren();
-  const root = button('Python3', () => renderFolder(''));
-  root.textContent = 'Python3';
+  const root = button(folderName, () => renderFolder(''));
+  root.textContent = folderName;
   crumbs.replaceChildren(root);
   $('#up').disabled = !name;
   if (name) {
@@ -163,7 +169,8 @@ function renderFolder(name = folder) {
     }
   }
   const count = grid.children.length;
-  $('#file-count').textContent = count + (name ? (count === 1 ? ' archivo' : ' archivos') : (count === 1 ? ' carpeta' : ' carpetas'));
+  if (!count) grid.append(element('p', 'Esta carpeta está vacía.', 'folder-empty'));
+  $('#file-count').textContent = !count ? '0 elementos' : count + (name ? (count === 1 ? ' archivo' : ' archivos') : (count === 1 ? ' carpeta' : ' carpetas'));
 }
 function commandsState() {
   const hasFile = files.has(current);
@@ -197,7 +204,7 @@ const commands = {
   'toggle-tree': () => { if (mobile.matches) pickPane('tree'); else $('#workbench').classList.toggle('hide-tree'); },
   console: () => showShell(true),
   maximize: () => maximize($('#ide')),
-  run: () => run(files.get(current), files.values(), showShell),
+  run: () => run(files.get(current), files.values(), folderName, showShell),
   stop,
   clear: resetConsole,
   help: () => $('#about').showModal(),
@@ -304,5 +311,6 @@ try {
   if (!running() && !$('#output').hasChildNodes()) resetConsole();
 } catch {
   renderEditor();
-  toast('No se pudieron cargar los ejemplos. Puedes abrir un archivo .py del equipo.');
+  renderFolder();
+  toast('No se pudo cargar la carpeta. Puedes abrir un .py del equipo.');
 }

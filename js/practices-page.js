@@ -32,6 +32,8 @@
     const { course, subject, topic } = readSelection(catalog, query, items);
     const title = topic ? `Tema ${topic.number} · ${topic.name}` : subject?.name || course?.name || 'Todas las prácticas';
     document.getElementById('practice-title').textContent = title;
+    const pc = document.getElementById('practice-pc');
+    if (pc) pc.hidden = course?.id !== 'asir1' || subject?.id !== 'lmsgi';
     const count = (selection) => items.filter(item => matches(item, selection)).length;
     const anchor = (label, href, total, current, color, detail) => `<a href="${escape(href)}"${current ? ' aria-current="page"' : ''}${color ? ` style="--practice-color:${model.safeColor(color)}"` : ''}>
       <span>${escape(label)}</span>${detail ? `<span class="practice-topic-name">${escape(detail)}</span>` : ''}${total == null ? '' : ` <span class="practice-nav-count" aria-label="${formatCount(total)}">${total}</span>`}</a>`;

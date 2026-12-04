@@ -31,7 +31,7 @@ export function resetConsole() {
   output.replaceChildren();
   if (!active) {
     line('Thonny 4.1.7 · Python ' + document.querySelector('#version').textContent + '\n', 'notice');
-    line('Pulsa F5 para ejecutar el archivo.\n', 'hint');
+    if (document.querySelector('#tabs [aria-selected="true"]')) line('Pulsa F5 para ejecutar el archivo.\n', 'hint');
   }
 }
 
@@ -51,7 +51,7 @@ export function stop() {
   finish('Detenida');
 }
 
-export function run(file, files, showShell) {
+export function run(file, files, folderName, showShell) {
   if (active || !file) return;
   let worker;
   try {
@@ -94,7 +94,7 @@ export function run(file, files, showShell) {
       line('\n' + (event.message || 'No se pudo iniciar Python. Vuelve a ejecutar el archivo.') + '\n', 'stderr');
       finish('Error');
     };
-    worker.postMessage({ path: file.path, files: [...files].map(({ path, bytes }) => ({ path, bytes })), shared });
+    worker.postMessage({ folderName, path: file.path, files: [...files].map(({ path, bytes }) => ({ path, bytes })), shared });
   } catch (error) {
     worker?.terminate();
     line('\n' + error.message + '\n', 'stderr');

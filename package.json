@@ -9,10 +9,11 @@
   "scripts": {
     "build": "node scripts/build-public.js",
     "build:laboratorio": "node scripts/build-laboratorio.cjs",
-    "preview:laboratorio": "npm run build:laboratorio && firebase hosting:channel:deploy laboratorio-python --config firebase.laboratorio.json --project alejandro-portafolio --expires 14d --no-authorized-domains",
+    "preview:laboratorio": "firebase hosting:channel:deploy laboratorio-python --config firebase.laboratorio.json --project alejandro-portafolio --expires 14d --no-authorized-domains",
+    "deploy:laboratorio": "firebase deploy --only hosting --config firebase.laboratorio.json --project alejandro-portafolio",
     "build:editor-preview": "node scripts/build-editor-preview.js",
     "deploy": "firebase deploy",
-    "check": "npm run build && node scripts/build-public.js --blog-function",
+    "check": "npm run build && node scripts/build-public.js --blog-function && npm run build:laboratorio",
     "check:sync": "node scripts/check-git-sync.cjs",
     "setup:git": "node scripts/setup-git.cjs"
   },

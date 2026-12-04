@@ -1,8 +1,12 @@
 {
   "hosting": {
-    "site": "alejandro-portafolio",
+    "site": "alejandro-portafolio-pc",
     "public": "public-laboratorio",
+    "predeploy": ["npm run build:laboratorio"],
     "ignore": [".*", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/", "destination": "/laboratorio/", "type": 302 }
+    ],
     "headers": [
       {
         "source": "**",

@@ -2,15 +2,18 @@
 
 Actualizado el 4 de diciembre de 2026.
 
-## En vista previa
+## En producción
 
 ### Laboratorio de Python para Lenguajes de marcas
 
-- El canal de Firebase `laboratorio-python` tiene una página de tema con «Abrir laboratorio». El escritorio Debian incluye un explorador de carpetas y una interfaz web para el backend de Thonny.
-- Los ejemplos y los archivos `.py` del equipo se abren en pestañas de solo lectura. Se pueden ejecutar, responder a `input()`, detener y descargar.
-- Pendiente de la decisión de Alejandro sobre incorporar el laboratorio y los ejercicios de clase al portafolio público.
+- La asignatura «Lenguajes de marcas» tiene el botón «Abrir PC» junto al título. La carpeta del escritorio Debian se llama «Lenguaje de marcas».
+- Thonny permite abrir varios archivos del equipo en pestañas de solo lectura, ejecutarlos y responder a `input()` desde la consola.
 
 ## Para más adelante
+
+### [ ] Incorporar los ejercicios de Lenguaje de marcas
+
+- Alejandro quiere ordenar primero la carpeta del USB. La carpeta pública del PC empieza vacía.
 
 ### [ ] Soporte para archivos SQL en el laboratorio
 

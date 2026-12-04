@@ -8,7 +8,7 @@
   <base href="/laboratorio/">
   <link rel="icon" href="assets/thonny.png">
   <link rel="stylesheet" href="desktop.css">
-  <title>Laboratorio de Python · Debian</title>
+  <title>PC de Lenguaje de marcas · Debian</title>
   <script type="module" src="desktop.js"></script>
 </head>
 <body>
@@ -25,14 +25,14 @@
   <main class="workspace" id="workspace" aria-label="Escritorio Debian">
     <img class="debian-mark" src="assets/debian.svg" alt="" aria-hidden="true">
     <nav class="shortcuts" aria-label="Accesos del escritorio">
-      <button data-app="files"><img src="assets/carpeta.svg" alt=""><span>Python3</span></button>
+      <button data-app="files"><img src="assets/carpeta.svg" alt=""><span id="folder-name">Lenguaje de marcas</span></button>
       <button data-app="ide"><img src="assets/thonny.png" alt=""><span>Thonny</span></button>
     </nav>
 
     <section id="ide" class="window ide-window" aria-label="Thonny">
       <header class="titlebar" data-window="ide">
         <div class="app-name"><img src="assets/thonny.png" alt="">Thonny</div>
-        <span class="window-caption" id="caption">Python3</span>
+        <span class="window-caption" id="caption">Lenguaje de marcas</span>
         <div class="window-controls">
           <button data-win="min" aria-label="Minimizar Thonny" title="Minimizar"><svg class="icon"><use href="assets/iconos.svg#min"/></svg></button>
           <button data-win="max" aria-label="Maximizar Thonny" title="Maximizar"><svg class="icon"><use href="assets/iconos.svg#max"/></svg></button>
@@ -56,11 +56,11 @@
         </div></details>
         <details><summary>Ayuda</summary><div class="menu">
           <button data-command="help">Acerca del laboratorio</button>
-          <a href="/">Volver al tema Python3</a>
+          <a href="https://alejandro-portafolio.web.app/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
         </div></details>
       </nav>
       <div class="toolbar" role="toolbar" aria-label="Herramientas de Thonny">
-        <button data-command="files" class="tool-open" title="Explorar ejercicios"><img src="assets/carpeta.svg" alt=""><span>Abrir</span></button>
+        <button data-command="files" class="tool-open" title="Abrir el explorador"><img src="assets/carpeta.svg" alt=""><span>Abrir</span></button>
         <button data-command="download" title="Descargar el archivo original" aria-label="Descargar el archivo original"><svg class="icon"><use href="assets/iconos.svg#download"/></svg></button>
         <span class="tool-divider"></span>
         <button data-command="run" class="run" title="Ejecutar archivo (F5)"><svg class="icon"><use href="assets/iconos.svg#play"/></svg>Ejecutar</button>
@@ -71,9 +71,9 @@
         <button data-pane="tree">Archivos</button><button data-pane="editor">Código</button><button data-pane="shell">Consola</button>
       </div>
       <div class="workbench" id="workbench" data-mobile-pane="editor">
-        <aside class="tree-pane" id="tree-pane" aria-label="Archivos de Python3">
+        <aside class="tree-pane" id="tree-pane" aria-label="Archivos de Lenguaje de marcas">
           <div class="panel-heading"><span>Archivos</span><button data-command="files" aria-label="Abrir la ventana Archivos" title="Abrir en Archivos"><svg class="icon"><use href="assets/iconos.svg#pop"/></svg></button></div>
-          <div class="tree-home"><svg class="icon"><use href="assets/iconos.svg#home"/></svg><span>~/Python3</span></div>
+          <div class="tree-home"><svg class="icon"><use href="assets/iconos.svg#home"/></svg><span>~/Lenguaje de marcas</span></div>
           <div id="tree" class="tree"></div>
           <button class="open-local" data-command="local"><svg class="icon"><use href="assets/iconos.svg#plus"/></svg>Abrir del equipo…</button>
         </aside>
@@ -93,12 +93,12 @@
           </section>
         </div>
       </div>
-      <footer class="statusbar"><span id="file-status">Python3</span><span id="line-count"></span><span class="interpreter"><i></i>Python <span id="version"></span></span></footer>
+      <footer class="statusbar"><span id="file-status">~/Lenguaje de marcas</span><span id="line-count"></span><span class="interpreter"><i></i>Python <span id="version"></span></span></footer>
     </section>
 
     <section id="files" class="window files-window" aria-label="Explorador de archivos" hidden>
       <header class="titlebar" data-window="files">
-        <div class="app-name"><img src="assets/carpeta.svg" alt="">Archivos</div><span class="window-caption">Python3</span>
+        <div class="app-name"><img src="assets/carpeta.svg" alt="">Archivos</div><span class="window-caption">Lenguaje de marcas</span>
         <div class="window-controls">
           <button data-win="min" aria-label="Minimizar Archivos"><svg class="icon"><use href="assets/iconos.svg#min"/></svg></button>
           <button data-win="max" aria-label="Maximizar Archivos"><svg class="icon"><use href="assets/iconos.svg#max"/></svg></button>
@@ -117,7 +117,7 @@
     <section id="overview" class="overview" hidden aria-label="Vista de actividades">
       <h2>Actividades</h2>
       <div class="overview-apps"><button data-app="files"><img src="assets/carpeta.svg" alt="">Archivos</button><button data-app="ide"><img src="assets/thonny.png" alt="">Thonny</button></div>
-      <a href="/">Volver al tema Python3</a>
+      <a href="https://alejandro-portafolio.web.app/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
     </section>
     <nav class="dock" aria-label="Aplicaciones">
       <button data-app="files" aria-label="Mostrar Archivos" title="Archivos"><img src="assets/carpeta.svg" alt=""></button>
@@ -130,7 +130,7 @@
   <dialog id="about">
     <header><img src="assets/thonny.png" alt=""><h2>Laboratorio de Python</h2><button id="close-about" aria-label="Cerrar información"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button></header>
     <p>Escritorio web inspirado en Debian 13 con GNOME. Thonny 4.1.7 ejecuta los scripts con su backend de CPython a través de Pyodide.</p>
-    <p>Explora los ejemplos o abre tus propios archivos .py. Los archivos del equipo se leen en esta pestaña. Pulsa F5 para ejecutar y Ctrl+F2 para detener.</p>
+    <p>Los archivos .py que abras desde tu equipo se leen en esta pestaña. Pulsa F5 para ejecutar y Ctrl+F2 para detener.</p>
     <small>Fondo «Ceratopsian» de Elise Couper. Iconos de GNOME y Thonny.</small><a href="licencias/Fuentes.txt" target="_blank" rel="noopener">Fuentes y licencias ↗</a>
   </dialog>
   <input id="file-picker" type="file" accept=".py" multiple hidden>

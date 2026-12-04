@@ -13,6 +13,9 @@
       "blog.html",
       "articulo.html"
     ],
+    "redirects": [
+      { "regex": "^/laboratorio/?$", "destination": "https://alejandro-portafolio-pc.web.app/laboratorio/", "type": 302 }
+    ],
     "rewrites": [
       { "source": "/blog", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/practicas", "function": { "functionId": "publicBlog", "region": "europe-west1" } },

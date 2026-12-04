@@ -19,7 +19,7 @@ const ui = [
   '.blog-page-hero', '.blog-section-tabs', '#blog-search', '#practice-search',
   '#blog-filters [data-tag="all"]', '#blog-filters [data-tag="unread"]',
   '.blog-filter-empty', '#blog-posts-grid > div:only-child',
-  '.practice-sidebar > h2', '#practice-title', '#practice-count', '#practice-empty',
+  '.practice-sidebar > h2', '#practice-title', '#practice-count', '#practice-empty', '#practice-pc',
   '#practice-upcoming strong', '#practice-courses a:first-child', '#practice-subjects a:first-child',
   '#practice-breadcrumbs a:first-child', '#practice-topics a > span:first-child', '.practice-nav-count',
   '.card-4col-readmore', '.card-4col-date', '.post-read-state', '.badge-interactive', '[data-article-back]',

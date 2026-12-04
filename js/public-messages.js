@@ -128,6 +128,7 @@ export const messages = new Map([
   ["Leer →", ["Read →", "Lire →", "Lesen →", "Ler →"]],
   ["Interactivo", ["Interactive", "Interactif", "Interaktiv", "Interativo"]],
   ["Todas las asignaturas", ["All subjects", "Toutes les matières", "Alle Fächer", "Todas as disciplinas"]],
+  ["Abrir PC", ["Open PC", "Ouvrir le PC", "PC öffnen", "Abrir PC"]],
   ["Todas las prácticas", ["All labs", "Tous les travaux pratiques", "Alle Übungen", "Todas as práticas"]],
   ["PRÓXIMAMENTE", ["COMING SOON", "À VENIR", "DEMNÄCHST", "BREVEMENTE"]],
   ["PRÓXIMAMENTE EN 2027", ["COMING IN 2027", "À VENIR EN 2027", "AB 2027", "EM 2027"]],
