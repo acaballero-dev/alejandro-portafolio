@@ -1,13 +1,30 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { defaultPage, pageKey } from '../previews/topic-pages/model.mjs';
 import { importWriterOdt } from './odt.js';
-import { publishPost } from './publish.js';
+import { postVersion, publishPost } from './publish.js';
 import { uploadWriterBlocks } from './writer-import.js';
 
 const MiB = 1024 * 1024;
 const validName = (text, limit) => typeof text === 'string' && text.trim() === text && text.length > 0 && text.length <= limit;
 const filename = path => path.split('/').at(-1);
 const odtType = 'application/vnd.oasis.opendocument.text';
+const validTagIds = ids => Array.isArray(ids) && ids.length <= 12 &&
+  ids.every(id => validName(id, 64)) && new Set(ids).size === ids.length;
+
+function readPageDesign(input = {}) {
+  const { width = 'wide', icon = '', rowHeight = 180, gap = 16, covers = true,
+    descriptions = true, metadata = true, resourceView = 'icon', resourceColumns = 4,
+    resourceIconSize = 64 } = input;
+  const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  if (!['wide', 'narrow'].includes(width) || typeof icon !== 'string' || icon.length > 30 ||
+      !within(rowHeight, 100, 400) || !within(gap, 0, 48) ||
+      ![covers, descriptions, metadata].every(value => typeof value === 'boolean') ||
+      !['row', 'tile', 'icon', 'compact', 'minimal'].includes(resourceView) ||
+      !within(resourceColumns, 1, 4) || !within(resourceIconSize, 20, 160)) {
+    throw new Error('Las opciones de diseño de una página no son válidas.');
+  }
+  return { width, icon, rowHeight, gap, covers, descriptions, metadata, resourceView, resourceColumns, resourceIconSize };
+}
 
 export async function readPracticeBatch(zip, routes) {
   if (!zip || zip.size > 64 * MiB) throw new Error('Elige un ZIP de hasta 64 MiB.');
@@ -37,15 +54,28 @@ export async function readPracticeBatch(zip, routes) {
   }
   const slugs = new Set();
   const topics = new Set();
+  const defaultTagIds = batch.tagIds ?? (batch.tagId ? [batch.tagId] : []);
+  if (!validTagIds(defaultTagIds)) throw new Error('Revisa las etiquetas predeterminadas del lote.');
   batch.practices = batch.practices.map(entry => {
     if (!entry || !validName(entry.title, 200) || !routes.validSlug(entry.slug) || slugs.has(entry.slug) ||
-        !Number.isInteger(entry.topic) || typeof entry.afterIndex !== 'boolean' || !validName(entry.icon, 24) ||
-        !Array.isArray(entry.attachments) || entry.attachments.length > 8) {
+        !Number.isInteger(entry.topic) || !validTagIds(entry.tagIds ?? defaultTagIds) ||
+        (entry.properties !== undefined && (!entry.properties || typeof entry.properties !== 'object' || Array.isArray(entry.properties)))) {
       throw new Error('Hay una práctica incompleta o una URL repetida.');
     }
     slugs.add(entry.slug);
+    const tagIds = entry.tagIds ?? defaultTagIds;
+    if (entry.updateMetadata === true) {
+      if (!entry.properties && !entry.tagIds && !defaultTagIds.length) throw new Error('La actualización de ficha está vacía.');
+      return { title: entry.title, slug: entry.slug, topic: entry.topic, tagIds, preserveTags: !entry.tagIds && !defaultTagIds.length,
+        properties: entry.properties, updateMetadata: true };
+    }
+    if (typeof entry.afterIndex !== 'boolean' || !validName(entry.icon, 24) ||
+        !Array.isArray(entry.attachments) || entry.attachments.length > 8) {
+      throw new Error('Hay una práctica sin el icono o los archivos necesarios.');
+    }
     return {
       ...entry,
+      tagIds,
       source: getFile(entry.source, /\.odt$/i, 24 * MiB, odtType),
       cover: entry.cover ? getFile(entry.cover, /\.png$/i, 8 * MiB, 'image/png') : null,
       statement: entry.statement ? getFile(entry.statement, /\.pdf$/i, 8 * MiB, 'application/pdf') : null,
@@ -61,6 +91,7 @@ export async function readPracticeBatch(zip, routes) {
     topics.add(page.topic);
     return {
       ...page,
+      design: readPageDesign(page.design),
       resources: page.resources.map(item => {
         if (!validName(item?.title, 160)) throw new Error('Hay un recurso sin título.');
         return { title: item.title, file: getFile(item.file, /\.(pdf|sql|txt|zip)$/i) };
@@ -90,8 +121,7 @@ async function prepareBatch(batch, service) {
   if (!subject) throw new Error('La asignatura indicada no existe en el catálogo.');
   const assigned = new Map(catalog.topics.filter(topic => topic.subjectId === subject.id && !topic.archived)
     .map(topic => [topic.number, topic]));
-  const activeTag = catalog.tags.find(tag => tag.id === batch.tagId && !tag.archived);
-  if (batch.tagId && !activeTag) throw new Error('La etiqueta indicada no existe en el catálogo.');
+  const activeTags = new Map(catalog.tags.filter(tag => !tag.archived).map(tag => [tag.id, tag.name]));
   const bySlug = new Map(existingPosts.filter(post => post.slug).map(post => [post.slug, post]));
   const resolve = entry => {
     const topic = assigned.get(entry.topic);
@@ -101,17 +131,21 @@ async function prepareBatch(batch, service) {
   const practices = batch.practices.map(entry => {
     const topic = resolve(entry);
     const existing = bySlug.get(entry.slug);
+    if (entry.updateMetadata && !existing) throw new Error(`La práctica «${entry.slug}» todavía no está publicada.`);
     if (existing && (existing.isPrivate !== false || existing.classification?.topicId !== topic.id ||
-        existing.classification?.subjectId !== subject.id)) {
+        existing.classification?.subjectId !== subject.id || existing.classification?.kind !== 'practice')) {
       throw new Error(`La URL «${entry.slug}» pertenece a otra publicación.`);
     }
-    return { ...entry, topic, existing };
+    if (entry.tagIds.some(id => !activeTags.has(id))) throw new Error(`Revisa las etiquetas de «${entry.title}».`);
+    const { grade, statement, attachments, ...rawProperties } = entry.properties || {};
+    const properties = window.blogProperties.normalize(rawProperties);
+    return { ...entry, topic, existing, properties, tagNames: entry.tagIds.map(id => activeTags.get(id)) };
   });
   const topicPages = batch.pages.map(entry => {
     const topic = resolve(entry);
     return { ...entry, topic, existing: pages[pageKey(subject.id, topic.id)] };
   });
-  return { subject, activeTag, practices, pages: topicPages };
+  return { subject, practices, pages: topicPages };
 }
 
 async function writePractice(entry, plan, service, media, progress) {
@@ -123,14 +157,14 @@ async function writePractice(entry, plan, service, media, progress) {
   const statement = entry.statement ? await storeFile(entry.statement, service) : undefined;
   const attachments = [];
   for (const file of entry.attachments) attachments.push(await storeFile(file, service));
-  const properties = window.blogProperties.normalize({ statement, attachments });
-  const { subject, activeTag } = plan;
+  const properties = window.blogProperties.normalize({ ...entry.properties, statement, attachments });
+  const { subject } = plan;
   const post = {
     id: 'post_' + crypto.randomUUID(), title: entry.title, slug: entry.slug, icon: entry.icon, coverImage,
-    description: '', isPrivate: false, layoutWidth: 'full', toc: null, tag: activeTag?.name || '',
+    description: '', isPrivate: false, layoutWidth: 'full', toc: null, tag: entry.tagNames[0] || '',
     classification: {
       kind: 'practice', courseId: subject.courseId, subjectId: subject.id, topicId: entry.topic.id,
-      tagIds: activeTag ? [activeTag.id] : [],
+      tagIds: entry.tagIds,
     },
     readTime: `${Math.max(1, Math.ceil(blocks.length * 0.5))} min`,
     blocks, properties,
@@ -138,16 +172,28 @@ async function writePractice(entry, plan, service, media, progress) {
   return publishPost(service, await service.preparePublicMedia(post), null);
 }
 
+function updatePracticeMetadata(entry, service) {
+  const post = entry.existing;
+  const properties = window.blogProperties.normalize({ ...post.properties, ...entry.properties });
+  const classification = { ...post.classification, tagIds: entry.preserveTags ? post.classification.tagIds : entry.tagIds };
+  return publishPost(service, {
+    id: post.id, title: post.title, blocks: post.blocks, isPrivate: false, classification, properties,
+    tag: entry.preserveTags ? post.tag : entry.tagNames[0] || '',
+  }, postVersion(post));
+}
+
 async function writePage(entry, subject, service) {
   const page = defaultPage(entry.topic, false);
+  const { width, icon, gap, rowHeight, covers, descriptions, metadata, resourceView, resourceColumns, resourceIconSize } = entry.design;
+  Object.assign(page, { width, icon });
   const makeBlock = (type, options) => ({ id: crypto.randomUUID(), type, width: 'full', size: 17, space: 14, ...options });
   Object.assign(page.blocks[0], {
-    title: 'Actividades', columns: entry.columns, layout: entry.layout, gap: 16, rowHeight: 180,
+    title: 'Actividades', columns: entry.columns, layout: entry.layout, gap, rowHeight, covers, descriptions, metadata,
   });
   if (entry.resources.length) page.blocks.push(makeBlock('heading', { html: '<h2>Recursos del tema</h2>' }));
   for (const { title, file } of entry.resources) {
     page.blocks.push(makeBlock('file', {
-      title, file: await storeFile(file, service), resourceView: 'icon', resourceColumns: 4, resourceIconSize: 64,
+      title, file: await storeFile(file, service), resourceView, resourceColumns, resourceIconSize,
     }));
   }
   return service.callPracticePages('publish', { subjectId: subject.id, topicId: entry.topic.id, page, expectedVersion: null });
@@ -205,8 +251,13 @@ export function mountPracticeBatch(anchor, service, media, { onComplete }) {
     try {
       plan = await prepareBatch(await readPracticeBatch(current, window.blogRoutes), service);
       const practices = plan.practices.map(entry => {
+        const fields = Object.keys(entry.properties);
+        const details = [entry.tagNames.length ? 'Etiquetas: ' + entry.tagNames.join(', ') : '',
+          fields.length ? 'Ficha: ' + JSON.stringify(entry.properties) : ''].filter(Boolean).join('\n  ');
+        if (entry.updateMetadata) return `Tema ${entry.topic.number} · ${entry.title} (solo ficha)\n  ${details}`;
         const files = [entry.source, entry.statement, ...entry.attachments].filter(Boolean).map(item => item.name);
-        return `Tema ${entry.topic.number} · ${entry.title}${entry.existing ? ' (ya publicada)' : '\n  ' + files.join(' · ')}`;
+        return `Tema ${entry.topic.number} · ${entry.title}${entry.existing ? ' (ya publicada)' :
+          '\n  ' + files.join(' · ') + (details ? '\n  ' + details : '')}`;
       });
       const pages = plan.pages.map(entry => `Página del tema ${entry.topic.number}${entry.existing ? ' (ya publicada)' :
         '\n  Actividades' + (entry.resources.length ? ' → ' + entry.resources.map(item => item.title).join(' · ') : '')}`);
@@ -225,7 +276,11 @@ export function mountPracticeBatch(anchor, service, media, { onComplete }) {
       for (const entry of entries) {
         const name = titleOf(entry);
         try {
-          if (entry.existing) messages.push(`${name} · ya publicada`);
+          if (entry.updateMetadata) {
+            status.textContent = `Actualizando la ficha de «${name}»…`;
+            await updatePracticeMetadata(entry, service);
+            messages.push(`${name} · ficha actualizada`);
+          } else if (entry.existing) messages.push(`${name} · ya publicada`);
           else {
             status.textContent = `Publicando ${type} «${name}»…`;
             await write(entry, name);

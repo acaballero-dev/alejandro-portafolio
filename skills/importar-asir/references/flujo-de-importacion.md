@@ -10,6 +10,14 @@ Para respaldar el catálogo y los diseños públicos sin depender de una sesión
 
 Moodle determina la unidad de cada tarea. Una carpeta local puede estar mal situada: en Hardware, «Placa base y microprocesador» pertenece a la unidad 2 aunque se encuentre dentro de la carpeta de la unidad 1. No mover ni duplicar los originales para corregir su clasificación pública.
 
+## Importar lote ASIR
+
+Preparar un ZIP con `lote.json` en la raíz y los documentos que referencia. El manifiesto de versión 1 indica `courseId`, `subjectId`, las etiquetas predeterminadas en `tagIds` y los listados `practices` y `pages`. Una práctica incluye `topic` como número, `title`, `slug`, `icon`, `afterIndex`, la ruta del ODT en `source`, la imagen elegida en `cover`, el PDF del enunciado en `statement` y las rutas de `attachments`. Puede indicar sus propios `tagIds` y las `properties` de la ficha. Revisar la imagen antes de incluirla en el ZIP.
+
+Una página indica `topic`, `columns`, `layout` y sus `resources`, cada uno con `title` y `file`. En `design` se puede ajustar el ancho, el icono del tema, el alto y la separación de tarjetas, qué datos muestran y el estilo de los archivos. Comprobar la vista previa antes de pulsar «Publicar el lote».
+
+Para completar una práctica publicada, indicar `updateMetadata: true`, su `topic`, `title`, `slug` y únicamente las `properties` o las etiquetas que cambien. Esta opción usa la versión de la entrada leída al abrir el lote. Actualiza la ficha con el mismo ID y conserva el contenido, los archivos, la portada y el slug. Las fichas y diseños existentes se conservan cuando el lote es de altas.
+
 ## Descargas y enlaces de Moodle
 
 - Entrar al curso guardado en la skill y hacer un inventario de la unidad. Distinguir recursos, enunciados, entregas y cuestionarios antes de descargar.
