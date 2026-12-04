@@ -1,0 +1,48 @@
+.not-found-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.not-found {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  padding-block: clamp(72px, 12vh, 132px);
+}
+
+.not-found-content {
+  width: min(100%, 690px);
+}
+
+.not-found-code {
+  font: 600 clamp(5rem, 16vw, 11rem)/.87 var(--font-mono);
+  letter-spacing: -.105em;
+  padding-block-end: 30px;
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.not-found h1 {
+  margin-block: 27px 8px;
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.not-found h1 + p {
+  color: var(--text-secondary);
+  max-width: 46ch;
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 28px;
+}
+
+.not-found-page a:focus-visible {
+  outline: 2px solid var(--accent-titanium);
+  outline-offset: 4px;
+}

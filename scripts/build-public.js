@@ -10,7 +10,7 @@ const outDir = path.join(root, "public");
 
 async function buildBlogFunction() {
   const blogDir = path.join(root, 'functions', 'blog-site');
-  for (const file of ['blog.html', 'articulo.html', 'js/blog-renderer.js', 'js/blog-routes.js', 'js/blog-organization.js', 'js/blog-properties.js', 'js/practices-page.js', 'js/vendor/purify.min.js']) {
+  for (const file of ['blog.html', 'articulo.html', '404.html', 'js/blog-renderer.js', 'js/blog-routes.js', 'js/blog-organization.js', 'js/blog-properties.js', 'js/practices-page.js', 'js/vendor/purify.min.js']) {
     const dest = path.join(blogDir, file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(path.join(root, file), dest);
@@ -38,6 +38,7 @@ async function buildBlogFunction() {
 
 const files = [
   "index.html",
+  "404.html",
   "blog.html",
   "comments.html",
   "articulo.html",

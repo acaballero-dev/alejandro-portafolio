@@ -6,6 +6,7 @@ const site = path.join(__dirname, 'blog-site');
 const readSite = (name) => fs.readFileSync(path.join(site, name), 'utf8');
 const blogTemplate = readSite('blog.html');
 const articleTemplate = readSite('articulo.html');
+const notFoundTemplate = readSite('404.html');
 const { window } = new JSDOM('', { url: 'https://portfolio.invalid', runScripts: 'outside-only' });
 window.eval(readSite('js/vendor/purify.min.js'));
 window.eval(readSite('js/article-rich.js'));
@@ -92,14 +93,6 @@ async function renderArticle(post, catalog, coverThumbnail) {
   });
 }
 
-function renderMissing() {
-  return renderPage(articleTemplate, (document) => {
-    const target = document.querySelector('[data-article]');
-    target.dataset.articleMissing = 'true';
-    target.innerHTML = '<h1>Artículo no encontrado</h1><p>Es posible que se haya borrado o que el enlace sea incorrecto.</p><a href="blog.html">← Volver al blog</a>';
-  });
-}
-
 function createBlogHandler({ listPosts, getPost, getSlugOwner=async()=>null, getCatalog = async () => null, getPages=async()=>({}), coverThumbnail }) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -120,11 +113,11 @@ function createBlogHandler({ listPosts, getPost, getSlugOwner=async()=>null, get
       const slugPath = /^\/(?:articulos|practicas)\//.test(url.pathname);
       if (['/articulo', '/articulo.html'].includes(url.pathname) || slugPath) {
         const match = /^\/(?:articulos|practicas)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(url.pathname);
-        if (slugPath && (!match || !window.blogRoutes.validSlug(match[1]))) return res.status(404).send(renderMissing());
+        if (slugPath && (!match || !window.blogRoutes.validSlug(match[1]))) return res.status(404).send(notFoundTemplate);
         const id = match ? await getSlugOwner(match[1]) : url.searchParams.get('id');
         if (!match&&url.searchParams.get('preview') === '1') return res.send(renderPage(articleTemplate,()=>{}));
         const post = validPostId(id) ? await getPost(id) : null;
-        if (!post || post.isPrivate !== false) return res.status(404).send(renderMissing());
+        if (!post || post.isPrivate !== false) return res.status(404).send(notFoundTemplate);
         const canonical=window.blogRoutes.articleUrl(post);
         if(url.pathname!==canonical.split('?')[0]||(match&&match[1]!==post.slug)){
           const extras=new URLSearchParams(url.search);extras.delete('id');extras.delete('preview');
@@ -134,7 +127,7 @@ function createBlogHandler({ listPosts, getPost, getSlugOwner=async()=>null, get
         const html = await renderArticle(display, await getCatalog(), coverThumbnail);
         return res.set('Cache-Control', publicCache).send(html);
       }
-      return res.status(404).send('Página no encontrada');
+      return res.status(404).send(notFoundTemplate);
     } catch (error) {
       console.error('Error al renderizar el blog:', error);
       return res.status(503).send('El blog no está disponible en este momento. Inténtalo de nuevo en unos segundos.');
