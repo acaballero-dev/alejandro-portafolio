@@ -111,14 +111,16 @@ function createBlogHandler({ listPosts, getPost, getSlugOwner=async()=>null, get
     try {
       const redirect=location=>res.set('Location',location).status(301).send('');
       if(/^\/(blog|practicas)\.html$/.test(url.pathname))return redirect(url.pathname.replace(/\.html$/,'')+url.search);
+      if (url.pathname === '/practicas/') return redirect('/practicas' + url.search);
       if (url.pathname === '/blog' || url.pathname === '/practicas') {
         const [posts, catalog, pages] = await Promise.all([listPosts(), getCatalog(),getPages()]);
         const html = await renderBlog(posts, catalog, coverThumbnail, url, pages);
         return res.set('Cache-Control', publicCache).send(html);
       }
-      if (['/articulo','/articulo.html'].includes(url.pathname)||url.pathname.startsWith('/articulos/')) {
-        const match=/^\/articulos\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(url.pathname);
-        if(url.pathname.startsWith('/articulos/')&&(!match||!window.blogRoutes.validSlug(match[1])))return res.status(404).send(renderMissing());
+      const slugPath = /^\/(?:articulos|practicas)\//.test(url.pathname);
+      if (['/articulo', '/articulo.html'].includes(url.pathname) || slugPath) {
+        const match = /^\/(?:articulos|practicas)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(url.pathname);
+        if (slugPath && (!match || !window.blogRoutes.validSlug(match[1]))) return res.status(404).send(renderMissing());
         const id = match ? await getSlugOwner(match[1]) : url.searchParams.get('id');
         if (!match&&url.searchParams.get('preview') === '1') return res.send(renderPage(articleTemplate,()=>{}));
         const post = validPostId(id) ? await getPost(id) : null;

@@ -9,6 +9,7 @@
       .slice(0, 80).replace(/-+$/g, '');
   }
   const validSlug = value => typeof value === 'string' && value.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-  const articleUrl = post => validSlug(post?.slug) ? '/articulos/' + post.slug : '/articulo?id=' + encodeURIComponent(post?.id || '');
-  return { slugify, validSlug, articleUrl };
+  const articlePrefix = post => post?.classification?.kind === 'practice' ? '/practicas/' : '/articulos/';
+  const articleUrl = post => validSlug(post?.slug) ? articlePrefix(post) + post.slug : '/articulo?id=' + encodeURIComponent(post?.id || '');
+  return { slugify, validSlug, articlePrefix, articleUrl };
 });

@@ -4,13 +4,15 @@ import { importWriterOdt } from './odt.js';
 import { createPreviewDataService, preparePreviewMedia } from './preview-storage.js';
 import { createControls } from './controls.js';
 import { legacyTextHtml, renderBetaRichText, richMarkup } from './document.js';
-import { convertWriterDraftBlocks, convertWriterPaperBlocks, writerHtmlToBlocks } from './writer-blocks.js';
+import { convertWriterDraftBlocks, convertWriterPaperBlocks } from './writer-blocks.js';
 import { createColumnBlock } from './columns.js';
 import { createWriterMedia } from './writer-media.js';
 import { postVersion, publishPost } from './publish.js';
 import { createOrganizationStore } from './organization-store.js';
 import { createOrganizationPanel } from './organization-panel.js';
 import { createPostProperties } from './post-properties-panel.js';
+import { uploadWriterBlocks } from './writer-import.js';
+import { mountPracticeBatch } from './practice-batch.js';
 
 const live = document.body.classList.contains('editor-live');
 const liveEditor = 'https://alejandro-portafolio.web.app/editor.html';
@@ -124,20 +126,23 @@ function configureArticleCanvas(editor) {
   const slugRow = document.createElement('div');
   slugRow.className = 'beta-slug-field';
   slugRow.innerHTML = `<label for="editor-slug">URL de la publicación</label>
-    <div class="beta-slug-input"><span aria-hidden="true">/articulos/</span><input id="editor-slug" type="text" maxlength="80" autocapitalize="none" spellcheck="false" aria-describedby="editor-slug-help editor-slug-error"></div>
+    <div class="beta-slug-input"><span class="beta-slug-prefix"></span><input id="editor-slug" type="text" maxlength="80" autocapitalize="none" spellcheck="false" aria-describedby="editor-slug-help editor-slug-error"></div>
     <small id="editor-slug-help">Vacío: se genera al guardar. Las URLs anteriores se conservan.</small>
     <small id="editor-slug-error" role="alert"></small><a class="beta-slug-preview" target="_blank" rel="noopener"></a>`;
   fiche.after(slugRow);
   const slugInput = slugRow.querySelector('input');
+  const slugPrefix = slugRow.querySelector('.beta-slug-prefix');
   const slugError = slugRow.querySelector('[role="alert"]');
   const slugPreview = slugRow.querySelector('a');
   editor.syncSlugPreview = () => {
     const suggestion = window.blogRoutes.slugify(title.value) || 'articulo';
     slugInput.placeholder = suggestion;
     const slug = slugInput.value || editor.previewSource?.slug || suggestion;
+    const post = { id: editor.currentPostId || '', slug, classification: editor.organization?.value() };
+    slugPrefix.textContent = window.blogRoutes.articlePrefix(post);
     slugPreview.hidden = !window.blogRoutes.validSlug(slug);
-    slugPreview.href = window.blogRoutes.articleUrl({ id: editor.currentPostId || '', slug });
-    slugPreview.textContent = '/articulos/' + slug;
+    slugPreview.href = window.blogRoutes.articleUrl(post);
+    slugPreview.textContent = slugPrefix.textContent + slug;
   };
   editor.loadSlug = source => {
     slugInput.value = source?.slug || '';
@@ -300,6 +305,9 @@ function makeEditor(BaseEditor, service, writerMedia) {
       configureHeader(service, this);
       const propertyHosts = configureArticleCanvas(this);
       this.controls = createControls(this);
+      if (live) mountPracticeBatch(document.querySelector('[data-action="import"]'), service, writerMedia, {
+        onComplete: () => { this.publishedPostsLoaded = false; },
+      });
       if (window.blogProperties) {
         const properties = window.blogProperties;
         this.postProperties = createPostProperties({
@@ -334,7 +342,10 @@ function makeEditor(BaseEditor, service, writerMedia) {
         catch (error) { console.warn('No se pudo cargar la organización.', error.code || error.name); }
         this.organization = createOrganizationPanel({
           editor: this, model, catalog,
-          onChange: () => this.autosaveDraft(),
+          onChange: () => {
+            this.syncSlugPreview();
+            this.autosaveDraft();
+          },
           readPosts: () => service.getPosts({ requireServer: live }),
           readCatalog: store.readCatalog,
           saveCatalog: store.saveCatalog,
@@ -349,6 +360,7 @@ function makeEditor(BaseEditor, service, writerMedia) {
               this.previewSource = { ...this.previewSource, ...active };
               this.publishVersion = postVersion(active);
               this.organization.load(this.previewSource);
+              this.syncSlugPreview();
             }
             this.renderManagerStats();
             this.renderPublishedFromCache();
@@ -704,19 +716,9 @@ function makeEditor(BaseEditor, service, writerMedia) {
         const slug = emptyDraft ? document.getElementById('editor-slug')?.value : '';
         const privateDraft = emptyDraft && this.isPrivate;
         const importDraft = async (upload) => {
-          const documentHtml = richMarkup(result.html);
-          const urls = new Map();
-          for (let i = 0; i < result.assets.length; i += 4) {
-            showStatus(`${live ? 'Optimizando y subiendo a Storage' : 'Preparando las imágenes'} · ${i} de ${result.assets.length}…`);
-            const batch = result.assets.slice(i, i + 4);
-            await Promise.all(batch.map(async (asset) => urls.set(asset.id, (await upload(asset, file)).url)));
-          }
-          for (const image of documentHtml.content.querySelectorAll('img[data-odt-asset]')) {
-            const url = urls.get(image.dataset.odtAsset);
-            if (!url) throw new Error('No se pudo recuperar una de las imágenes del documento.');
-            image.setAttribute('src', url);
-          }
-          const blocks = writerHtmlToBlocks(documentHtml.innerHTML);
+          const blocks = await uploadWriterBlocks(result, file, upload, (current, total) => {
+            showStatus(`${live ? 'Optimizando y subiendo a Storage' : 'Preparando las imágenes'} · ${current} de ${total}…`);
+          });
           this.createNewDraft(result.title || file.name.replace(/\.odt$/i, ''), false);
           if (classification) this.organization.load({ classification });
           if (properties && Object.keys(properties).length) this.postProperties.load(properties);

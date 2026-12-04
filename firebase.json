@@ -16,6 +16,7 @@
     "rewrites": [
       { "source": "/blog", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/practicas", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/practicas/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/articulo", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/articulos/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/blog.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },

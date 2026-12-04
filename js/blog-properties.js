@@ -137,7 +137,9 @@
       try {
         const target = await readPost(id);
         const title = cleanText(target?.title, 200);
-        return target?.isPrivate === false && title ? { id, title, ...(target.slug ? { slug: target.slug } : {}) } : null;
+        if (target?.isPrivate !== false || !title) return null;
+        const practice = target.classification?.kind === 'practice';
+        return { id, title, ...(target.slug ? { slug: target.slug } : {}), ...(practice ? { classification: { kind: 'practice' } } : {}) };
       } catch {
         return null;
       }
