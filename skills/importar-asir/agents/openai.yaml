@@ -1,4 +1,4 @@
 interface:
-  display_name: "Importar temario o pr�ctica"
+  display_name: "Importar temario o práctica"
   short_description: "Importa material de clase al portafolio ASIR"
-  default_prompt: "Usa $importar-asir para a�adir este temario o pr�ctica a mi portafolio, conservando su formato y completando sus archivos y propiedades."
+  default_prompt: "Usa $importar-asir para añadir este temario o práctica a mi portafolio, conservando su formato y completando su descripción, ficha y archivos."

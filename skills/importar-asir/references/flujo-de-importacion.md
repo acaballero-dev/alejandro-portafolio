@@ -12,11 +12,17 @@ Moodle determina la unidad de cada tarea. Una carpeta local puede estar mal situ
 
 ## Importar lote ASIR
 
-Preparar un ZIP con `lote.json` en la raíz y los documentos que referencia. El manifiesto de versión 1 indica `courseId`, `subjectId`, las etiquetas predeterminadas en `tagIds` y los listados `practices` y `pages`. Una práctica incluye `topic` como número, `title`, `slug`, `icon`, `afterIndex`, la ruta del ODT en `source`, la imagen elegida en `cover`, el PDF del enunciado en `statement` y las rutas de `attachments`. Puede indicar sus propios `tagIds` y las `properties` de la ficha. Revisar la imagen antes de incluirla en el ZIP.
+Preparar el manifiesto y ejecutar `python3 skills/importar-asir/scripts/preparar-lote.py MANIFIESTO.json CARPETA_DE_ARCHIVOS LOTE.zip` desde la raíz del repositorio. El script local empaqueta `lote.json` y los archivos referenciados. Abrir **Importar lote ASIR** en el editor, elegir el ZIP y revisar los títulos, descripciones, propiedades y archivos de la vista previa.
+
+El manifiesto de versión 1 indica `courseId`, `subjectId`, las etiquetas predeterminadas en `tagIds` y los listados `practices` y `pages`. Una práctica nueva incluye `topic` como número, `title`, `slug`, `description`, `icon`, `afterIndex`, la ruta del ODT en `source`, la imagen elegida en `cover`, el PDF del enunciado en `statement` y las rutas de `attachments`. Puede indicar etiquetas propias en `tagIds` y la ficha en `properties`. Revisar la imagen antes de empaquetar el lote.
+
+En `properties` usar `status`, `difficulty`, `effort`, `academicYear`, `workMode`, `collaborators`, `objective`, `requirements`, `environment`, `tools`, `competencies` y `checkedAt` según lo que conste. Las propiedades propias van en `custom` con `id`, `name`, `type` y `value`. Reutilizar `custom_autor` («Autor», `text`), `custom_fecha_documento` («Fecha del documento original», `date`) y `custom_paginas_pdf` («Páginas del PDF original», `number`). Indicar en `order` los IDs de los campos en el orden de lectura, y usar `related` y `resources` para relaciones y recursos útiles. Verificar los avisos de campos pendientes de la vista previa.
+
+Para una práctica terminada, usar `status: "done"`. La dificultad se indica con `basic`, `intermediate` o `advanced`, y la modalidad con `individual` o `team`. Las fechas usan `AAAA-MM-DD`. `related` contiene IDs internos de prácticas publicadas y `resources` contiene objetos con `label` y `url`.
 
 Una página indica `topic`, `columns`, `layout` y sus `resources`, cada uno con `title` y `file`. En `design` se puede ajustar el ancho, el icono del tema, el alto y la separación de tarjetas, qué datos muestran y el estilo de los archivos. Comprobar la vista previa antes de pulsar «Publicar el lote».
 
-Para completar una práctica publicada, indicar `updateMetadata: true`, su `topic`, `title`, `slug` y únicamente las `properties` o las etiquetas que cambien. Esta opción usa la versión de la entrada leída al abrir el lote. Actualiza la ficha con el mismo ID y conserva el contenido, los archivos, la portada y el slug. Las fichas y diseños existentes se conservan cuando el lote es de altas.
+Para completar una práctica publicada, indicar `updateMetadata: true`, su `topic`, `title`, `slug` y las partes que cambien entre `description`, `properties` y `tagIds`. Se puede usar `pages: []`. Esta opción usa la versión leída al abrir el lote. Conserva el ID, el contenido, los archivos, la portada y el slug. Las propiedades propias existentes se conservan cuando sus IDs quedan fuera del lote. Tras publicarlo, comparar la ficha y la descripción públicas con la vista previa.
 
 ## Descargas y enlaces de Moodle
 

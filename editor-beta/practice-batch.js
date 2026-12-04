@@ -59,15 +59,16 @@ export async function readPracticeBatch(zip, routes) {
   batch.practices = batch.practices.map(entry => {
     if (!entry || !validName(entry.title, 200) || !routes.validSlug(entry.slug) || slugs.has(entry.slug) ||
         !Number.isInteger(entry.topic) || !validTagIds(entry.tagIds ?? defaultTagIds) ||
+        (entry.description !== undefined && !validName(entry.description, 500)) ||
         (entry.properties !== undefined && (!entry.properties || typeof entry.properties !== 'object' || Array.isArray(entry.properties)))) {
-      throw new Error('Hay una práctica incompleta o una URL repetida.');
+      throw new Error('Revisa el título, la descripción, la ficha y las URLs repetidas de las prácticas.');
     }
     slugs.add(entry.slug);
     const tagIds = entry.tagIds ?? defaultTagIds;
     if (entry.updateMetadata === true) {
-      if (!entry.properties && !entry.tagIds && !defaultTagIds.length) throw new Error('La actualización de ficha está vacía.');
-      return { title: entry.title, slug: entry.slug, topic: entry.topic, tagIds, preserveTags: !entry.tagIds && !defaultTagIds.length,
-        properties: entry.properties, updateMetadata: true };
+      if (!entry.description && !entry.properties && !entry.tagIds && !defaultTagIds.length) throw new Error('La actualización de ficha está vacía.');
+      return { title: entry.title, slug: entry.slug, topic: entry.topic, description: entry.description,
+        tagIds, preserveTags: !entry.tagIds && !defaultTagIds.length, properties: entry.properties, updateMetadata: true };
     }
     if (typeof entry.afterIndex !== 'boolean' || !validName(entry.icon, 24) ||
         !Array.isArray(entry.attachments) || entry.attachments.length > 8) {
@@ -111,6 +112,19 @@ async function storeFile(input, service) {
   return { name, url, size: blob.size };
 }
 
+export function mergePracticeProperties(model, previous, patch) {
+  const properties = { ...previous, ...patch };
+  if (Array.isArray(patch.custom)) {
+    const fields = new Map((previous?.custom || []).map(field => [field.id, field]));
+    for (const field of patch.custom) {
+      const custom = model.normalizeCustom(field);
+      if (custom) fields.set(custom.id, custom);
+    }
+    properties.custom = [...fields.values()];
+  }
+  return model.normalize(properties);
+}
+
 async function prepareBatch(batch, service) {
   const [remote, existingPosts] = await Promise.all([
     service.callPracticePages('load'),
@@ -132,14 +146,23 @@ async function prepareBatch(batch, service) {
     const topic = resolve(entry);
     const existing = bySlug.get(entry.slug);
     if (entry.updateMetadata && !existing) throw new Error(`La práctica «${entry.slug}» todavía no está publicada.`);
+    if (!existing && !entry.description) throw new Error(`Falta la descripción de «${entry.title}».`);
     if (existing && (existing.isPrivate !== false || existing.classification?.topicId !== topic.id ||
         existing.classification?.subjectId !== subject.id || existing.classification?.kind !== 'practice')) {
       throw new Error(`La URL «${entry.slug}» pertenece a otra publicación.`);
     }
     if (entry.tagIds.some(id => !activeTags.has(id))) throw new Error(`Revisa las etiquetas de «${entry.title}».`);
     const { grade, statement, attachments, ...rawProperties } = entry.properties || {};
-    const properties = window.blogProperties.normalize(rawProperties);
-    return { ...entry, topic, existing, properties, tagNames: entry.tagIds.map(id => activeTags.get(id)) };
+    const model = window.blogProperties;
+    const previous = entry.updateMetadata ? existing.properties : undefined;
+    const properties = mergePracticeProperties(model, previous, rawProperties);
+    const customIds = new Set(Array.isArray(rawProperties.custom) ? rawProperties.custom.map(item => item?.id) : []);
+    const previewProperties = model.entries(properties).filter(field => field.custom
+      ? customIds.has(field.id) : Object.hasOwn(rawProperties, field.id));
+    const reviewFields = ['status', 'difficulty', 'effort', 'academicYear', 'workMode', 'objective', 'requirements',
+      'environment', 'tools', 'competencies'];
+    const missing = reviewFields.filter(key => !Object.hasOwn(properties, key)).map(key => model.presetFields[key].name);
+    return { ...entry, topic, existing, properties, previewProperties, missing, tagNames: entry.tagIds.map(id => activeTags.get(id)) };
   });
   const topicPages = batch.pages.map(entry => {
     const topic = resolve(entry);
@@ -161,7 +184,7 @@ async function writePractice(entry, plan, service, media, progress) {
   const { subject } = plan;
   const post = {
     id: 'post_' + crypto.randomUUID(), title: entry.title, slug: entry.slug, icon: entry.icon, coverImage,
-    description: '', isPrivate: false, layoutWidth: 'full', toc: null, tag: entry.tagNames[0] || '',
+    description: entry.description, isPrivate: false, layoutWidth: 'full', toc: null, tag: entry.tagNames[0] || '',
     classification: {
       kind: 'practice', courseId: subject.courseId, subjectId: subject.id, topicId: entry.topic.id,
       tagIds: entry.tagIds,
@@ -174,10 +197,10 @@ async function writePractice(entry, plan, service, media, progress) {
 
 function updatePracticeMetadata(entry, service) {
   const post = entry.existing;
-  const properties = window.blogProperties.normalize({ ...post.properties, ...entry.properties });
   const classification = { ...post.classification, tagIds: entry.preserveTags ? post.classification.tagIds : entry.tagIds };
   return publishPost(service, {
-    id: post.id, title: post.title, blocks: post.blocks, isPrivate: false, classification, properties,
+    id: post.id, title: post.title, blocks: post.blocks, isPrivate: false, classification, properties: entry.properties,
+    ...(entry.description && { description: entry.description }),
     tag: entry.preserveTags ? post.tag : entry.tagNames[0] || '',
   }, postVersion(post));
 }
@@ -251,9 +274,14 @@ export function mountPracticeBatch(anchor, service, media, { onComplete }) {
     try {
       plan = await prepareBatch(await readPracticeBatch(current, window.blogRoutes), service);
       const practices = plan.practices.map(entry => {
-        const fields = Object.keys(entry.properties);
-        const details = [entry.tagNames.length ? 'Etiquetas: ' + entry.tagNames.join(', ') : '',
-          fields.length ? 'Ficha: ' + JSON.stringify(entry.properties) : ''].filter(Boolean).join('\n  ');
+        const fields = entry.previewProperties.map(field => {
+          const value = field.id === 'resources' ? field.value.map(item => `${item.label} (${item.url})`).join(' · ')
+            : window.blogProperties.formatValue(field);
+          return `${field.name}: ${value}`;
+        });
+        const details = [entry.description && 'Descripción: ' + entry.description,
+          entry.tagNames.length && 'Etiquetas: ' + entry.tagNames.join(', '), ...fields,
+          entry.missing.length && 'Revisar si procede: ' + entry.missing.join(', ')].filter(Boolean).join('\n  ');
         if (entry.updateMetadata) return `Tema ${entry.topic.number} · ${entry.title} (solo ficha)\n  ${details}`;
         const files = [entry.source, entry.statement, ...entry.attachments].filter(Boolean).map(item => item.name);
         return `Tema ${entry.topic.number} · ${entry.title}${entry.existing ? ' (ya publicada)' :

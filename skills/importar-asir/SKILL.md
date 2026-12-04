@@ -43,9 +43,13 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 - **Adjuntos:** el PDF original entregado, sin recomprimir ni sustituirlo por otra exportación. Añadir archivos útiles que existan (otro PDF, SQL, ZIP, etc.); no limitarlo a SQL. El ODT local sigue siendo la fuente, adjuntarlo sólo si se solicita. Consultar límites y formatos en `js/blog-properties.js`.
 - **No publicar URL del enunciado original de Moodle**, ni en recursos, propiedades o texto añadido por el agente. El PDF adjunto es el enunciado público. La procedencia de Moodle puede constar sólo en el registro local.
 
-## Propiedades
+## Descripción y ficha de cada práctica
 
-Completar las respaldadas por fuentes: título, emoji, descripción, curso/asignatura/tema, etiquetas y colores existentes, estado, dificultad razonada, curso académico, modalidad individual/equipo, objetivo, requisitos, entorno, herramientas/versiones, competencias, autor, fecha del documento original, páginas del PDF, relacionadas y recursos externos útiles. Añadir propiedades propias cuando aporten información real.
+Antes de preparar el lote, abrir una práctica comparable de otra asignatura y revisar sus campos y su orden. Como referencias sirven «Errores en la secuencia de arranque» para modalidad individual o en equipo, tiempo y objetivos, y «Uso de Wireshark» para una ficha técnica con entorno y herramientas.
+
+- Escribir una descripción propia para cada práctica, de una o dos frases, que diga qué hizo Alejandro y en qué caso concreto. Guardarla en `description` fuera de `properties`: se usa en la tarjeta y bajo la ficha. Revisarla aunque la actividad se importe por lote.
+- Preparar por práctica estado, dificultad razonada, tiempo dedicado, curso académico, modalidad y colaboradores cuando consten, objetivo, requisitos para repetirla, entorno, herramientas y versiones que aparezcan, y competencias que se practican. Añadir el autor, la fecha que figure en el documento original, las páginas del PDF original y la fecha de comprobación cuando corresponda. Aplicar el orden de las fichas de referencia y distinguir la descripción del objetivo.
+- Usar el apartado [Importar lote ASIR](references/flujo-de-importacion.md#importar-lote-asir) para preparar el ZIP con el script de la skill y revisar su vista previa. Para completar una ficha publicada se usa `updateMetadata`, con su slug y solo los campos que cambian. Comprobar la descripción y las propiedades en el lector antes de darla por terminada.
 
 **Elegir y comprobar un emoji relacionado en cada práctica.** No dejar el pingüino que pone el editor por defecto. Ejemplos: 🔌 para carcasas y fuentes, 🧩 para placa base y CPU, 📡 para Wake-on-LAN y 🛠️ para diagnóstico de arranque. Guardarlo y comprobarlo en la ficha pública.
 
@@ -56,7 +60,7 @@ No rellenar propiedades por completismo: deben aportar contexto al lector. En he
 
 **Tiempo dedicado (`effort`) forma parte del flujo de toda práctica futura.** Usar un tiempo indicado por Alejandro o explícito en el trabajo cuando exista. Alejandro ha autorizado estimarlo también para futuras importaciones: si falta, guardar una estimación creíble según el alcance y la complejidad, sin volver a preguntarlo. Por su preferencia expresa, el campo público sigue exactamente el formato de las otras prácticas: «4 horas» o «15 minutos», sin «aprox.», «aproximadamente» ni otras coletillas. Si se registra la procedencia de la estimación, hacerlo sólo en el informe local. No confundirlo con tiempo de lectura, duración de edición del ODT o fechas de archivos. No inventar notas, fechas de entrega, versiones ni colaboradores. Distinguir fecha de publicación, del trabajo y de entrega.
 
-Ante una duda de formato o presentación, consultar primero otras prácticas publicadas de Alejandro y seguir su criterio consistente. Usarlas como referencia de estilo, sin copiar datos de otra actividad ni reproducir errores detectados.
+Usar las otras fichas como referencia de presentación. Aplicar a cada actividad sus propios datos y criterios.
 
 ## Voz y redacción
 
