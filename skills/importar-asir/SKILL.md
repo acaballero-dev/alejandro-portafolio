@@ -20,7 +20,8 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 ## Registro de actividades y /actualizar
 
 - Mantener `Registro de actividades ASIR.txt` junto a la carpeta del repositorio. Agrupar el registro por curso, asignatura y tema. Para cada actividad publicada, anotar el título, la URL pública y la carpeta de origen relativa al curso cuando se conozca. Completar la línea después de comprobar la publicación en el lector.
-- Ante `/actualizar`, seguir [Comprobar pendientes con /actualizar](references/flujo-de-importacion.md#comprobar-pendientes-con-actualizar). Comparar el registro, el USB y lo publicado. Informar de temas con material de clase que falten en la web, actividades pendientes y archivos que se puedan añadir a temas o prácticas existentes. Separar las dudas y los temas en curso que Alejandro haya dejado fuera.
+- Anotar en «En curso o aplazado» del registro las asignaturas, temas o prácticas que Alejandro indique. Consultar esa sección antes de preparar una subida o ejecutar `/actualizar`. Mantener esas exclusiones hasta que Alejandro indique que se pueden incluir.
+- Ante `/actualizar`, seguir [Comprobar pendientes con /actualizar](references/flujo-de-importacion.md#comprobar-pendientes-con-actualizar). Comparar el registro, el USB y lo publicado. Informar de temas con material de clase que falten en la web, actividades pendientes y archivos que se puedan añadir a temas o prácticas existentes.
 - `/actualizar` es de solo lectura. No descarga archivos al USB, cambia el registro ni crea borradores o publicaciones.
 
 ## Temario: página del tema
