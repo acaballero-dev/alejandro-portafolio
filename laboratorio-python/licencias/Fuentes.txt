@@ -1,0 +1,23 @@
+Ceratopsian, fondo original de Debian 13
+© 2024 Elise Couper. GPL-2.0-or-later. Se distribuye el SVG original.
+https://salsa.debian.org/debian-desktop-team/desktop-base
+Licencia local: GPL-2.txt
+
+Icono de la carpeta de Adwaita
+© GNOME Project. Distribuido con los créditos y las condiciones de Adwaita.txt.
+https://www.gnome.org/
+
+Thonny 4.1.7, iconos y backend CPython
+© 2024 Aivar Annamaa. Licencia MIT en Thonny.txt.
+https://github.com/thonny/thonny/tree/v4.1.7
+vendor/thonny-backend-4.1.7.zip contiene los módulos de ejecución sin modificar procedentes del paquete Debian de Thonny 4.1.7. La interfaz web y el transporte del worker son adaptaciones del portafolio.
+
+Pyodide 0.27.7 y CPython 3.12.7
+https://github.com/pyodide/pyodide/tree/0.27.7
+https://github.com/python/cpython/tree/v3.12.7
+Licencias locales: MPL-2.0.txt y Python.txt.
+
+Marca gráfica Debian
+© 1999 Software in the Public Interest, Inc. SVG original de desktop-base/debian-logos.
+https://www.debian.org/logos/
+Licencia local: GPL-3.txt (GPL-3.0-or-later).

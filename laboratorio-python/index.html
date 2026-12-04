@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#18181c">
+  <base href="/laboratorio/">
+  <link rel="icon" href="assets/thonny.png">
+  <link rel="stylesheet" href="desktop.css">
+  <title>Laboratorio de Python · Debian</title>
+  <script type="module" src="desktop.js"></script>
+</head>
+<body>
+  <header class="system-bar">
+    <button id="activities" class="system-action" type="button" aria-expanded="false" aria-controls="overview"><span class="workspace-pill"></span>Actividades</button>
+    <time id="clock"></time>
+    <button id="system-info" aria-label="Información del laboratorio" title="Información del laboratorio">
+      <svg class="icon"><use href="assets/iconos.svg#wifi"/></svg>
+      <svg class="icon"><use href="assets/iconos.svg#volume"/></svg>
+      <svg class="icon"><use href="assets/iconos.svg#battery"/></svg>
+    </button>
+  </header>
+
+  <main class="workspace" id="workspace" aria-label="Escritorio Debian">
+    <img class="debian-mark" src="assets/debian.svg" alt="" aria-hidden="true">
+    <nav class="shortcuts" aria-label="Accesos del escritorio">
+      <button data-app="files"><img src="assets/carpeta.svg" alt=""><span>Python3</span></button>
+      <button data-app="ide"><img src="assets/thonny.png" alt=""><span>Thonny</span></button>
+    </nav>
+
+    <section id="ide" class="window ide-window" aria-label="Thonny">
+      <header class="titlebar" data-window="ide">
+        <div class="app-name"><img src="assets/thonny.png" alt="">Thonny</div>
+        <span class="window-caption" id="caption">Python3</span>
+        <div class="window-controls">
+          <button data-win="min" aria-label="Minimizar Thonny" title="Minimizar"><svg class="icon"><use href="assets/iconos.svg#min"/></svg></button>
+          <button data-win="max" aria-label="Maximizar Thonny" title="Maximizar"><svg class="icon"><use href="assets/iconos.svg#max"/></svg></button>
+          <button data-win="close" aria-label="Cerrar Thonny" title="Cerrar"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button>
+        </div>
+      </header>
+      <nav class="menubar" aria-label="Menú de Thonny">
+        <details><summary>Archivo</summary><div class="menu">
+          <button data-command="files">Abrir explorador</button>
+          <button data-command="local">Abrir del equipo… <kbd>Ctrl O</kbd></button>
+          <button data-command="download">Descargar original</button>
+          <button data-command="close-tab">Cerrar pestaña</button>
+        </div></details>
+        <details><summary>Ver</summary><div class="menu">
+          <button data-command="toggle-tree">Archivos</button><button data-command="console">Consola</button>
+          <button data-command="maximize">Maximizar o restaurar</button>
+        </div></details>
+        <details><summary>Ejecutar</summary><div class="menu">
+          <button data-command="run">Ejecutar archivo <kbd>F5</kbd></button>
+          <button data-command="stop">Detener <kbd>Ctrl F2</kbd></button>
+        </div></details>
+        <details><summary>Ayuda</summary><div class="menu">
+          <button data-command="help">Acerca del laboratorio</button>
+          <a href="/">Volver al tema Python3</a>
+        </div></details>
+      </nav>
+      <div class="toolbar" role="toolbar" aria-label="Herramientas de Thonny">
+        <button data-command="files" class="tool-open" title="Explorar ejercicios"><img src="assets/carpeta.svg" alt=""><span>Abrir</span></button>
+        <button data-command="download" title="Descargar el archivo original" aria-label="Descargar el archivo original"><svg class="icon"><use href="assets/iconos.svg#download"/></svg></button>
+        <span class="tool-divider"></span>
+        <button data-command="run" class="run" title="Ejecutar archivo (F5)"><svg class="icon"><use href="assets/iconos.svg#play"/></svg>Ejecutar</button>
+        <button data-command="stop" class="stop" title="Detener ejecución (Ctrl+F2)" disabled><svg class="icon"><use href="assets/iconos.svg#stop"/></svg><span>Detener</span></button>
+        <span class="toolbar-end"><svg class="icon"><use href="assets/iconos.svg#lock"/></svg>Solo lectura</span>
+      </div>
+      <div class="mobile-switch" aria-label="Panel de Thonny">
+        <button data-pane="tree">Archivos</button><button data-pane="editor">Código</button><button data-pane="shell">Consola</button>
+      </div>
+      <div class="workbench" id="workbench" data-mobile-pane="editor">
+        <aside class="tree-pane" id="tree-pane" aria-label="Archivos de Python3">
+          <div class="panel-heading"><span>Archivos</span><button data-command="files" aria-label="Abrir la ventana Archivos" title="Abrir en Archivos"><svg class="icon"><use href="assets/iconos.svg#pop"/></svg></button></div>
+          <div class="tree-home"><svg class="icon"><use href="assets/iconos.svg#home"/></svg><span>~/Python3</span></div>
+          <div id="tree" class="tree"></div>
+          <button class="open-local" data-command="local"><svg class="icon"><use href="assets/iconos.svg#plus"/></svg>Abrir del equipo…</button>
+        </aside>
+        <div class="panes">
+          <section class="code-pane" aria-label="Editor de solo lectura">
+            <div class="tabs" id="tabs" role="tablist" aria-label="Archivos abiertos"></div>
+            <div class="source" id="source" tabindex="0" role="tabpanel" aria-label="Código de solo lectura"></div>
+          </section>
+          <section class="shell-pane" aria-label="Consola de Thonny">
+            <div class="panel-heading shell-heading"><span><svg class="icon"><use href="assets/iconos.svg#terminal"/></svg>Consola</span>
+              <span class="shell-state" id="state" role="status">Lista</span>
+              <button data-command="clear" title="Limpiar consola" aria-label="Limpiar consola"><svg class="icon"><use href="assets/iconos.svg#clear"/></svg></button>
+            </div>
+            <div class="transcript" tabindex="0" aria-label="Salida del programa"><div id="output" role="log" aria-live="polite"></div>
+              <form id="input-form" hidden><label for="console-input" class="sr-only">Entrada del programa</label><span aria-hidden="true">❯</span><input id="console-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" maxlength="8192"><button type="submit" title="Enviar (Intro)" aria-label="Enviar respuesta"><svg class="icon"><use href="assets/iconos.svg#enter"/></svg></button><button id="eof" type="button" title="Fin de entrada (Ctrl+D)">EOF</button></form>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer class="statusbar"><span id="file-status">Python3</span><span id="line-count"></span><span class="interpreter"><i></i>Python <span id="version"></span></span></footer>
+    </section>
+
+    <section id="files" class="window files-window" aria-label="Explorador de archivos" hidden>
+      <header class="titlebar" data-window="files">
+        <div class="app-name"><img src="assets/carpeta.svg" alt="">Archivos</div><span class="window-caption">Python3</span>
+        <div class="window-controls">
+          <button data-win="min" aria-label="Minimizar Archivos"><svg class="icon"><use href="assets/iconos.svg#min"/></svg></button>
+          <button data-win="max" aria-label="Maximizar Archivos"><svg class="icon"><use href="assets/iconos.svg#max"/></svg></button>
+          <button data-win="close" aria-label="Cerrar Archivos"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button>
+        </div>
+      </header>
+      <div class="file-navigation">
+        <button id="up" title="Carpeta superior" aria-label="Subir una carpeta"><svg class="icon"><use href="assets/iconos.svg#up"/></svg></button>
+        <nav id="crumbs" aria-label="Ruta de la carpeta"></nav>
+        <button data-command="local" class="import-file" title="Abrir archivos .py del equipo" aria-label="Abrir archivos .py del equipo"><svg class="icon"><use href="assets/iconos.svg#plus"/></svg></button>
+      </div>
+      <div id="file-grid" class="file-grid"></div>
+      <footer class="statusbar"><span id="file-count"></span></footer>
+    </section>
+
+    <section id="overview" class="overview" hidden aria-label="Vista de actividades">
+      <h2>Actividades</h2>
+      <div class="overview-apps"><button data-app="files"><img src="assets/carpeta.svg" alt="">Archivos</button><button data-app="ide"><img src="assets/thonny.png" alt="">Thonny</button></div>
+      <a href="/">Volver al tema Python3</a>
+    </section>
+    <nav class="dock" aria-label="Aplicaciones">
+      <button data-app="files" aria-label="Mostrar Archivos" title="Archivos"><img src="assets/carpeta.svg" alt=""></button>
+      <button data-app="ide" aria-label="Mostrar Thonny" title="Thonny"><img src="assets/thonny.png" alt=""></button>
+      <span></span>
+      <button id="dock-activities" aria-label="Mostrar actividades" title="Actividades"><svg class="icon"><use href="assets/iconos.svg#apps"/></svg></button>
+    </nav>
+  </main>
+
+  <dialog id="about">
+    <header><img src="assets/thonny.png" alt=""><h2>Laboratorio de Python</h2><button id="close-about" aria-label="Cerrar información"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button></header>
+    <p>Escritorio web inspirado en Debian 13 con GNOME. Thonny 4.1.7 ejecuta los scripts con su backend de CPython a través de Pyodide.</p>
+    <p>Explora los ejemplos o abre tus propios archivos .py. Los archivos del equipo se leen en esta pestaña. Pulsa F5 para ejecutar y Ctrl+F2 para detener.</p>
+    <small>Fondo «Ceratopsian» de Elise Couper. Iconos de GNOME y Thonny.</small><a href="licencias/Fuentes.txt" target="_blank" rel="noopener">Fuentes y licencias ↗</a>
+  </dialog>
+  <input id="file-picker" type="file" accept=".py" multiple hidden>
+  <div id="notification" class="notification" role="status" hidden></div>
+</body>
+</html>

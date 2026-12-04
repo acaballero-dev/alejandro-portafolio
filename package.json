@@ -8,6 +8,8 @@
   },
   "scripts": {
     "build": "node scripts/build-public.js",
+    "build:laboratorio": "node scripts/build-laboratorio.cjs",
+    "preview:laboratorio": "npm run build:laboratorio && firebase hosting:channel:deploy laboratorio-python --config firebase.laboratorio.json --project alejandro-portafolio --expires 14d --no-authorized-domains",
     "build:editor-preview": "node scripts/build-editor-preview.js",
     "deploy": "firebase deploy",
     "check": "npm run build && node scripts/build-public.js --blog-function",
@@ -31,6 +33,7 @@
     "@tiptap/starter-kit": "3.34.0",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
-    "playwright": "^1.63.0"
+    "playwright": "^1.63.0",
+    "pyodide": "0.27.7"
   }
 }

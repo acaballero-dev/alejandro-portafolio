@@ -1,0 +1,95 @@
+const workspace = document.querySelector('#workspace');
+const overview = document.querySelector('#overview');
+const activities = document.querySelector('#activities');
+const windows = [...document.querySelectorAll('.window')];
+const mobile = window.matchMedia('(max-width: 720px)');
+
+export function setOverview(show) {
+  overview.hidden = !show;
+  activities.setAttribute('aria-expanded', String(show));
+  if (show) overview.querySelector('button').focus();
+}
+
+function focusWindow(win) {
+  for (const item of windows) {
+    item.classList.toggle('focused', item === win);
+    item.style.zIndex = item === win ? '3' : '2';
+  }
+}
+
+function dockIndicators() {
+  for (const item of document.querySelectorAll('.dock [data-app]')) {
+    item.classList.toggle('running', document.getElementById(item.dataset.app).dataset.open === 'true');
+  }
+}
+
+export function showApp(id, focus = true) {
+  const win = document.getElementById(id);
+  setOverview(false);
+  win.hidden = false;
+  win.dataset.open = 'true';
+  focusWindow(win);
+  dockIndicators();
+  if (focus) (win.querySelector('[aria-selected="true"]') || win.querySelector('.file-navigation button:not(:disabled)') || win.querySelector('button')).focus({ preventScroll: true });
+}
+
+function hideWindow(win, close) {
+  win.hidden = true;
+  if (close) win.dataset.open = 'false';
+  if (close && win.id === 'ide') document.dispatchEvent(new Event('closeide'));
+  const other = windows.find(item => !item.hidden);
+  focusWindow(other);
+  dockIndicators();
+  const focus = other?.querySelector('button') || document.querySelector('.dock [data-app="' + win.id + '"]');
+  focus?.focus({ preventScroll: true });
+}
+
+export function maximize(win) {
+  if (mobile.matches) return;
+  const max = win.classList.toggle('maximized');
+  const label = (max ? 'Restaurar ' : 'Maximizar ') + (win.id === 'ide' ? 'Thonny' : 'Archivos');
+  const button = win.querySelector('[data-win="max"]');
+  button.title = label;
+  button.setAttribute('aria-label', label);
+}
+
+function keepVisible(win, x, y) {
+  const width = workspace.clientWidth, height = workspace.clientHeight;
+  win.style.left = Math.max(0, Math.min(x, width - win.offsetWidth)) + 'px';
+  win.style.top = Math.max(0, Math.min(y, height - win.offsetHeight)) + 'px';
+}
+
+for (const win of windows) {
+  win.addEventListener('pointerdown', () => focusWindow(win));
+  win.addEventListener('focusin', () => focusWindow(win));
+  for (const control of win.querySelectorAll('[data-win]')) {
+    control.addEventListener('click', () => {
+      if (control.dataset.win === 'max') maximize(win);
+      else hideWindow(win, control.dataset.win === 'close');
+    });
+  }
+  const header = win.querySelector('.titlebar');
+  let drag = null;
+  header.addEventListener('dblclick', event => { if (!event.target.closest('button')) maximize(win); });
+  header.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || event.target.closest('button') || win.classList.contains('maximized') || mobile.matches) return;
+    drag = { x: event.clientX - win.offsetLeft, y: event.clientY - win.offsetTop };
+    header.setPointerCapture(event.pointerId);
+  });
+  header.addEventListener('pointermove', event => {
+    if (drag) keepVisible(win, event.clientX - drag.x, event.clientY - drag.y);
+  });
+  header.addEventListener('lostpointercapture', () => { drag = null; });
+}
+window.addEventListener('resize', () => {
+  if (mobile.matches) return;
+  for (const win of windows) {
+    if (win.style.left && !win.hidden && !win.classList.contains('maximized')) keepVisible(win, win.offsetLeft, win.offsetTop);
+  }
+});
+activities.addEventListener('click', () => setOverview(overview.hidden));
+document.querySelector('#dock-activities').addEventListener('click', () => setOverview(overview.hidden));
+overview.addEventListener('click', event => { if (event.target === overview) setOverview(false); });
+for (const item of document.querySelectorAll('[data-app]')) {
+  item.addEventListener('click', () => showApp(item.dataset.app));
+}
