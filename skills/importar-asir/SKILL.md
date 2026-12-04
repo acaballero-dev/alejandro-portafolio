@@ -1,6 +1,6 @@
 ---
 name: importar-asir
-description: Usar cuando Alejandro pida añadir temarios, recursos de clase o prácticas ODT/PDF de ASIR o SMR a su portafolio, desde sus carpetas o Moodle.
+description: Importar temarios, recursos de clase o prácticas ODT/PDF de ASIR o SMR al portafolio de Alejandro, desde sus carpetas o Moodle. Ante /actualizar, comprobar qué temas, actividades y archivos faltan en el portafolio.
 ---
 
 # Importar temario o práctica al portafolio
@@ -20,7 +20,8 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 ## Registro de actividades y /actualizar
 
 - Mantener `Registro de actividades ASIR.txt` junto a la carpeta del repositorio. Agrupar el registro por curso, asignatura y tema. Para cada actividad publicada, anotar el título, la URL pública y la carpeta de origen relativa al curso cuando se conozca. Completar la línea después de comprobar la publicación en el lector.
-- Ante `/actualizar`, leer primero ese registro y comparar las asignaturas y temas anotados con las carpetas del USB. Usar el nombre de la carpeta de origen y los títulos registrados para reconocer las actividades que ya están publicadas, aunque sus nombres difieran. Informar de las actividades nuevas agrupadas por tema y señalar las coincidencias dudosas y las carpetas inaccesibles. El comando es de solo lectura y no importa, publica ni apunta actividades pendientes en el registro.
+- Ante `/actualizar`, seguir [Comprobar pendientes con /actualizar](references/flujo-de-importacion.md#comprobar-pendientes-con-actualizar). Comparar el registro, el USB y lo publicado. Informar de temas con material de clase que falten en la web, actividades pendientes y archivos que se puedan añadir a temas o prácticas existentes. Separar las dudas y los temas en curso que Alejandro haya dejado fuera.
+- `/actualizar` es de solo lectura. No descarga archivos al USB, cambia el registro ni crea borradores o publicaciones.
 
 ## Temario: página del tema
 
@@ -71,6 +72,6 @@ El resultado debe parecer hecho y escrito por Alejandro y ser lo más humano pos
 - Reutilizar el guardado real del editor. Consultar `editor-beta/odt.js`, `writer-blocks.js`, `publish.js`, `js/blog-properties.js`, `js/blog-organization.js` y `previews/topic-pages/` para rutas y formatos actuales. Resolver los documentos de clase en la ubicación disponible en el equipo o indicada por el usuario; las carpetas de F: son referencias de su equipo original, no rutas obligatorias para todos los clones.
 - Proteger escrituras con versión esperada/transacción; preservar páginas y artículos no afectados. Ante versiones concurrentes o diferencias inesperadas, releer y combinar; nunca sobrescribir de forma forzada.
 - Comprobación breve: texto tras el índice, imágenes, columnas, tablas, figuras, ausencia de vacíos importados, PDF original y enunciado descargables, propiedades y destino. Abrir **con JavaScript activado** y cambiar asignatura/tema/Todos, también en móvil: la inicialización debe conservar archivos y tarjetas del HTML inicial.
-- Verificar que los artículos anteriores siguen intactos. Guardar informe local con destino, archivos, respaldo, datos pendientes y enlaces finales. Evitar pruebas repetidas sin evidencia nueva.
+- Verificar que los artículos anteriores siguen intactos. Guardar informe local con destino, respaldo, datos pendientes y enlaces finales. Para los archivos publicados, anotar también ruta relativa, función (recurso, enunciado, entrega o adjunto), SHA-256 cuando se haya comprobado y archivos incluidos en ZIP. Reutilizar ese informe al comparar en `/actualizar`.
 - Respetar el modo pedido: vista previa cuando se solicite; publicar/desplegar cuando el encargo lo autorice. La skill no añade una aprobación extra ni deja pendiente una publicación ya autorizada. Entregar URL, ruta del respaldo y datos pendientes.
 
