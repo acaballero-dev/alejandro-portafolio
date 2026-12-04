@@ -4,8 +4,11 @@ import { showApp, maximize, setOverview } from './windows.js';
 
 const $ = selector => document.querySelector(selector);
 const files = new Map();
+const folders = new Map([['', { folders: new Set(), files: new Set() }]]);
+const byName = new Intl.Collator('es', { numeric: true });
 const openTabs = [];
 const expanded = new Set();
+const selected = { tree: '', 'file-grid': '' };
 const folderName = $('#folder-name').textContent;
 const localGroup = 'Del equipo';
 const menus = [...document.querySelectorAll('.menubar details')];
@@ -56,40 +59,101 @@ function pickPane(name) {
     b.setAttribute('aria-pressed', String(b.dataset.pane === name));
   }
 }
-function groups() {
-  return [...new Set([...files.values()].map(file => file.folder))];
+const parentPath = path => path.slice(0, Math.max(0, path.lastIndexOf('/')));
+const baseName = path => path.slice(path.lastIndexOf('/') + 1);
+const partNames = paths => [...paths].sort((a, b) => byName.compare(baseName(a), baseName(b)));
+
+function addFolder(path) {
+  if (folders.has(path)) return;
+  const parent = parentPath(path);
+  addFolder(parent);
+  folders.set(path, { folders: new Set(), files: new Set() });
+  folders.get(parent).folders.add(path);
 }
-function inFolder(name) {
-  return [...files.values()].filter(file => file.folder === name);
+
+function addFile(file) {
+  const parent = parentPath(file.path);
+  addFolder(parent);
+  folders.get(parent).files.add(file.path);
+  files.set(file.path, { ...file, name: baseName(file.path) });
 }
+
+function expandParents(path) {
+  for (let parent = parentPath(path); parent; parent = parentPath(parent)) expanded.add(parent);
+}
+
+function selectEntry(view, path) {
+  selected[view] = path;
+  for (const tile of document.getElementById(view).querySelectorAll('[data-entry]')) {
+    tile.setAttribute('aria-pressed', String(tile.dataset.entry === path));
+  }
+}
+
+function entryButton(view, path, open) {
+  let touch = false;
+  const item = button(baseName(path), event => {
+    selectEntry(view, path);
+    if (event.detail === 0 || touch) open();
+  });
+  item.dataset.entry = path;
+  item.setAttribute('aria-pressed', String(selected[view] === path));
+  item.addEventListener('pointerdown', event => { touch = event.pointerType === 'touch'; });
+  item.addEventListener('pointercancel', () => { touch = false; });
+  item.addEventListener('dblclick', event => { if (!event.button && !touch) open(); });
+  return item;
+}
+
+function openEntry(file) {
+  if (file.url) window.open(file.url, '_blank', 'noopener,noreferrer');
+  else openFile(file.path);
+}
+
+function fileIcon(file) {
+  return file.url ? glyph('document') : icon('python.png');
+}
+
 function renderTree() {
   const tree = $('#tree');
   tree.replaceChildren();
-  for (const name of groups()) {
-    const group = button(name, () => {
-      if (expanded.has(name)) expanded.delete(name);
-      else expanded.add(name);
-      renderTree();
-      [...tree.querySelectorAll('[aria-expanded]')].find(item => item.getAttribute('aria-label') === name)?.focus();
-    });
-    group.setAttribute('aria-expanded', String(expanded.has(name)));
-    group.append(element('span', undefined, 'chevron'), icon('carpeta.svg'), element('span', name, 'tree-label'));
-    tree.append(group);
-    if (!expanded.has(name)) continue;
-    for (const file of inFolder(name)) {
-      const leaf = button(file.name, () => openFile(file.path));
+  function renderLevel(parent, container) {
+    const branch = folders.get(parent);
+    for (const path of partNames(branch.folders)) {
+      const name = baseName(path);
+      const group = button(name, () => {
+        if (expanded.has(path)) expanded.delete(path);
+        else expanded.add(path);
+        renderTree();
+        [...tree.querySelectorAll('[data-folder]')].find(item => item.dataset.folder === path)?.focus();
+      });
+      group.dataset.folder = path;
+      group.title = name;
+      group.setAttribute('aria-expanded', String(expanded.has(path)));
+      group.append(element('span', undefined, 'chevron'), icon('carpeta.svg'), element('span', name, 'tree-label'));
+      container.append(group);
+      if (expanded.has(path)) {
+        const level = element('div', undefined, 'tree-level');
+        renderLevel(path, level);
+        container.append(level);
+      }
+    }
+    for (const path of partNames(branch.files)) {
+      const file = files.get(path);
+      const leaf = entryButton('tree', path, () => openEntry(file));
       leaf.className = 'file-leaf';
       leaf.setAttribute('aria-current', String(current === file.path));
-      leaf.append(icon('python.png'), element('span', file.name, 'tree-label'));
-      tree.append(leaf);
+      leaf.title = file.name;
+      leaf.append(fileIcon(file), element('span', file.name, 'tree-label'));
+      container.append(leaf);
     }
   }
+  renderLevel('', tree);
 }
 function openFile(path) {
-  if (!files.has(path)) return;
+  if (!files.get(path)?.bytes) return;
   if (!openTabs.includes(path)) openTabs.push(path);
   current = path;
-  expanded.add(files.get(path).folder);
+  selected.tree = path;
+  expandParents(path);
   pickPane('editor');
   renderEditor();
   showApp('ide');
@@ -142,35 +206,46 @@ function renderEditor() {
   renderTree();
   commandsState();
 }
-function renderFolder(name = folder) {
-  folder = name;
+function renderFolder(path = folder) {
+  folder = path;
+  const branch = folders.get(path);
   const grid = $('#file-grid');
   const crumbs = $('#crumbs');
   grid.replaceChildren();
   const root = button(folderName, () => renderFolder(''));
   root.textContent = folderName;
   crumbs.replaceChildren(root);
-  $('#up').disabled = !name;
-  if (name) {
-    crumbs.append(element('span', '›'), element('span', name));
-  }
-  function tile(label, detail, image, action) {
-    const item = button(label, action);
-    item.append(icon(image), element('span', label));
-    if (detail) item.append(element('small', detail));
-    grid.append(item);
-  }
-  if (name) {
-    for (const f of inFolder(name)) tile(f.name, '', 'python.png', () => openFile(f.path));
-  } else {
-    for (const group of groups()) {
-      const count = inFolder(group).length;
-      tile(group, count + (count === 1 ? ' archivo' : ' archivos'), 'carpeta.svg', () => renderFolder(group));
+  $('#up').disabled = !path;
+  if (path) {
+    let location = '';
+    for (const name of path.split('/')) {
+      location = location ? location + '/' + name : name;
+      const target = location;
+      const separator = element('span', '›');
+      separator.setAttribute('aria-hidden', 'true');
+      const crumb = target === path ? element('span', name, 'crumb-current') : button(name, () => renderFolder(target));
+      if (target === path) crumb.setAttribute('aria-current', 'location');
+      else crumb.textContent = name;
+      crumb.title = name;
+      crumbs.append(separator, crumb);
     }
+    crumbs.scrollLeft = crumbs.scrollWidth;
   }
-  const count = grid.children.length;
+  for (const child of partNames(branch.folders)) {
+    const name = baseName(child);
+    const tile = entryButton('file-grid', child, () => renderFolder(child));
+    tile.append(icon('carpeta.svg'), element('span', name));
+    grid.append(tile);
+  }
+  for (const child of partNames(branch.files)) {
+    const file = files.get(child);
+    const tile = entryButton('file-grid', child, () => openEntry(file));
+    tile.append(fileIcon(file), element('span', file.name));
+    grid.append(tile);
+  }
+  const count = branch.folders.size + branch.files.size;
   if (!count) grid.append(element('p', 'Esta carpeta está vacía.', 'folder-empty'));
-  $('#file-count').textContent = !count ? '0 elementos' : count + (name ? (count === 1 ? ' archivo' : ' archivos') : (count === 1 ? ' carpeta' : ' carpetas'));
+  $('#file-count').textContent = count + (count === 1 ? ' elemento' : ' elementos');
 }
 function commandsState() {
   const hasFile = files.has(current);
@@ -220,7 +295,7 @@ const commands = {
   'hide-console': () => { $('#workbench').classList.add('hide-console'); if (mobile.matches) pickPane('editor'); },
   'hide-assistant': () => { $('#workbench').classList.add('hide-assistant'); if (mobile.matches) pickPane('editor'); },
   maximize: () => maximize($('#ide')),
-  run: () => run(files.get(current), files.values(), folderName, showShell),
+  run: () => run(files.get(current), [...files.values()].filter(file => file.bytes), folderName, showShell),
   stop,
   clear: resetConsole,
   help: () => $('#about').showModal(),
@@ -267,7 +342,34 @@ document.addEventListener('runstatechange', commandsState);
 document.addEventListener('closeide', stop);
 $('#system-info').addEventListener('click', commands.help);
 $('#close-about').addEventListener('click', () => $('#about').close());
-$('#up').addEventListener('click', () => renderFolder(''));
+$('#up').addEventListener('click', () => {
+  selected['file-grid'] = folder;
+  renderFolder(parentPath(folder));
+});
+const grid = $('#file-grid');
+grid.addEventListener('click', event => {
+  if (event.target === grid) selectEntry(grid.id, '');
+});
+grid.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    selectEntry(grid.id, '');
+    return;
+  }
+  const tiles = [...grid.querySelectorAll('[data-entry]')];
+  const index = tiles.indexOf(event.target);
+  if (index < 0) return;
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const destination = {
+    ArrowLeft: index - 1, ArrowRight: index + 1,
+    ArrowUp: index - columns, ArrowDown: index + columns,
+    Home: 0, End: tiles.length - 1,
+  }[event.key];
+  if (destination === undefined) return;
+  event.preventDefault();
+  const tile = tiles[Math.max(0, Math.min(tiles.length - 1, destination))];
+  selectEntry(grid.id, tile.dataset.entry);
+  tile.focus();
+});
 $('#file-picker').addEventListener('change', async event => {
   const selected = Array.from(event.target.files);
   event.target.value = '';
@@ -277,7 +379,7 @@ $('#file-picker').addEventListener('change', async event => {
       if (!/\.py$/i.test(picked.name)) { toast('Elige un archivo con extensión .py.'); continue; }
       const bytes = new Uint8Array(await picked.arrayBuffer());
       const originalName = picked.name.replace(/[\\/\u0000]/g, '_');
-      const existing = inFolder(localGroup).find(file => file.originalName === originalName
+      const existing = [...(folders.get(localGroup)?.files || [])].map(path => files.get(path)).find(file => file.originalName === originalName
         && file.bytes.length === bytes.length && file.bytes.every((byte, index) => byte === bytes[index]));
       if (existing) {
         if (!openTabs.includes(existing.path)) openTabs.push(existing.path);
@@ -287,7 +389,7 @@ $('#file-picker').addEventListener('change', async event => {
       let name = originalName, counter = 2;
       while (files.has(localGroup + '/' + name)) name = originalName.replace(/\.py$/i, ' (' + counter++ + ').py');
       const path = localGroup + '/' + name;
-      files.set(path, { name, originalName, folder: localGroup, path, text: readPython(bytes), bytes });
+      addFile({ originalName, path, text: readPython(bytes), bytes });
       if (!openTabs.includes(path)) openTabs.push(path);
       last = path;
     }
@@ -313,18 +415,21 @@ try {
   if (!response.ok) throw new Error();
   const catalog = await response.json();
   $('#version').textContent = catalog.python;
-  for (const example of catalog.files) {
-    const [group, name] = example.path.split('/');
-    files.set(example.path, { ...example, name, folder: group, bytes: new TextEncoder().encode(example.text) });
-  }
-  if (!openTabs.length && files.has(catalog.initial)) {
-    current = catalog.initial;
-    openTabs.push(current);
-    expanded.add(files.get(current).folder);
+  if (!running() && !$('#output').hasChildNodes()) resetConsole();
+  const published = await fetch('catalogo-publico.json');
+  if (!published.ok) throw new Error();
+  const { directories, files: entries } = await published.json();
+  for (const path of directories) addFolder(path);
+  for (const entry of entries) {
+    if (entry.url) {
+      addFile(entry);
+    } else {
+      const bytes = Uint8Array.from(atob(entry.content), c => c.charCodeAt(0));
+      addFile({ path: entry.path, text: readPython(bytes), bytes });
+    }
   }
   renderFolder();
   renderEditor();
-  if (!running() && !$('#output').hasChildNodes()) resetConsole();
 } catch {
   toast('No se pudo cargar la carpeta. Puedes abrir un .py del equipo.');
 }

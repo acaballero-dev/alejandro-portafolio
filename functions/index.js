@@ -6,6 +6,7 @@ const { HttpsError, onCall, onRequest } = require('firebase-functions/v2/https')
 const { createBlogHandler } = require('./public-blog');
 const { coverThumbnail } = require('./cover-thumbnail');
 const { createPrivateMediaHandler } = require('./private-blog-media');
+const { createPcCatalogHandler, route: pcCatalogRoute } = require('./pc-catalog');
 const { createWriteBlogPost } = require('./write-blog-post');
 const {createPracticePagesManager,readPublishedPages}=require('./practice-pages');
 const properties = require('./blog-site/js/blog-properties.js');
@@ -49,11 +50,13 @@ const blog = createBlogHandler({
   }
 });
 
+const bucket = getStorage().bucket('alejandro-portafolio.firebasestorage.app');
 const privateMedia = createPrivateMediaHandler({
   verifyIdToken: (token) => getAuth().verifyIdToken(token),
-  bucket: getStorage().bucket('alejandro-portafolio.firebasestorage.app'),
+  bucket,
   adminEmail,
 });
+const pcCatalog = createPcCatalogHandler(bucket);
 
 exports.saveBlogPost = onCall({ region: 'europe-west1', memory: '256MiB', maxInstances: 1 },
   createWriteBlogPost({ db: database, adminEmail, properties, publishPost, validSlug, HttpsError }));
@@ -62,5 +65,6 @@ exports.managePracticePages=onCall({region:'europe-west1',memory:'256MiB',maxIns
 
 exports.publicBlog = onRequest({ region: 'europe-west1', memory: '512MiB', maxInstances: 3 }, (req, res) => {
   const route = req.originalUrl || req.url || '';
+  if (route.split('?', 1)[0] === pcCatalogRoute) return pcCatalog(req, res);
   return route.startsWith('/_blog-media/') ? privateMedia(req, res) : blog(req, res);
 });

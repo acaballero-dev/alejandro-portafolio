@@ -6,6 +6,7 @@
   const escape = (text) => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const formatCount = (count) => count + (count === 1 ? ' práctica' : ' prácticas');
   const urlFor = (courseId, subjectId, topicId) => model.practiceUrl({ courseId, subjectId, topicId });
+  const hasPracticePC = (courseId, subjectId) => courseId === 'asir1' && subjectId === 'lmsgi';
 
   function readSelection(catalog, query, items) {
     const params = new URLSearchParams(query);
@@ -33,10 +34,10 @@
     const title = topic ? `Tema ${topic.number} · ${topic.name}` : subject?.name || course?.name || 'Todas las prácticas';
     document.getElementById('practice-title').textContent = title;
     const pc = document.getElementById('practice-pc');
-    if (pc) pc.hidden = course?.id !== 'asir1' || subject?.id !== 'lmsgi';
+    if (pc) pc.hidden = !hasPracticePC(course?.id, subject?.id);
     const count = (selection) => items.filter(item => matches(item, selection)).length;
-    const anchor = (label, href, total, current, color, detail) => `<a href="${escape(href)}"${current ? ' aria-current="page"' : ''}${color ? ` style="--practice-color:${model.safeColor(color)}"` : ''}>
-      <span>${escape(label)}</span>${detail ? `<span class="practice-topic-name">${escape(detail)}</span>` : ''}${total == null ? '' : ` <span class="practice-nav-count" aria-label="${formatCount(total)}">${total}</span>`}</a>`;
+    const anchor = (label, href, total, current, color, { detail, hasPC } = {}) => `<a href="${escape(href)}"${current ? ' aria-current="page"' : ''}${color ? ` style="--practice-color:${model.safeColor(color)}"` : ''}>
+      <span>${escape(label)}</span>${detail ? `<span class="practice-topic-name">${escape(detail)}</span>` : ''}${total == null ? '' : ` <span class="practice-nav-count" aria-label="${formatCount(total)}">${total}</span>`}${hasPC ? '<span class="practice-subject-notice" aria-hidden="true">!</span>' : ''}</a>`;
     const courses = catalog.courses.filter(item => !item.archived || count({ course: item }));
     document.getElementById('practice-courses').innerHTML =
       anchor('Todos', urlFor(allCourses), items.length, !course) + courses.map(item =>
@@ -46,13 +47,15 @@
       anchor('Todas las asignaturas', urlFor(course?.id || allCourses), count({ course }), !subject) + subjects.map(item => {
         const parent = !course && catalog.courses.find(courseItem => courseItem.id === item.courseId);
         const tag = catalog.tags.find(tag => tag.id === model.legacyTagId(item.id) || normalize(tag.name) === normalize(item.name));
-        return anchor(`${item.name}${parent ? ' · ' + parent.name : ''}`, urlFor(item.courseId, item.id), count({ subject: item }), subject?.id === item.id, model.safeColor(tag?.color) || item.color);
+        return anchor(`${item.name}${parent ? ' · ' + parent.name : ''}`, urlFor(item.courseId, item.id), count({ subject: item }), subject?.id === item.id, model.safeColor(tag?.color) || item.color, {
+          hasPC: hasPracticePC(item.courseId, item.id),
+        });
       }).join('');
     const topics = subject ? catalog.topics.filter(item => item.subjectId === subject.id && (!item.archived || count({ topic: item }))) : [];
     const topicNav = document.getElementById('practice-topics');
     topicNav.hidden = !subject || !topics.length;
     topicNav.innerHTML = subject ? anchor('Todos', urlFor(course.id, subject.id), count({ subject }), !topic) +
-      topics.map(item => anchor('Tema ' + item.number, urlFor(course.id, subject.id, item.id), count({ topic: item }), topic?.id === item.id, item.color, item.name)).join('') : '';
+      topics.map(item => anchor('Tema ' + item.number, urlFor(course.id, subject.id, item.id), count({ topic: item }), topic?.id === item.id, item.color, { detail: item.name })).join('') : '';
     document.getElementById('practice-breadcrumbs').innerHTML = [
       anchor('Prácticas', urlFor(allCourses), null, !course),
       course && anchor(course.name, urlFor(course.id), null, !subject),

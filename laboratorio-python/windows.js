@@ -1,13 +1,24 @@
 const workspace = document.querySelector('#workspace');
+const shortcuts = document.querySelector('.shortcuts');
 const overview = document.querySelector('#overview');
 const activities = document.querySelector('#activities');
 const windows = [...document.querySelectorAll('.window')];
 const mobile = window.matchMedia('(max-width: 720px)');
+let selectedShortcut = null;
+
+function selectShortcut(shortcut) {
+  selectedShortcut?.classList.remove('selected');
+  selectedShortcut = shortcut;
+  selectedShortcut?.classList.add('selected');
+}
 
 export function setOverview(show) {
   overview.hidden = !show;
   activities.setAttribute('aria-expanded', String(show));
-  if (show) overview.querySelector('button').focus();
+  if (show) {
+    selectShortcut(null);
+    overview.querySelector('button').focus();
+  }
 }
 
 function focusWindow(win) {
@@ -25,6 +36,7 @@ function dockIndicators() {
 
 export function showApp(id) {
   const win = document.getElementById(id);
+  selectShortcut(null);
   setOverview(false);
   win.hidden = false;
   win.dataset.open = 'true';
@@ -99,6 +111,22 @@ window.addEventListener('resize', () => {
 activities.addEventListener('click', () => setOverview(overview.hidden));
 document.querySelector('#dock-activities').addEventListener('click', () => setOverview(overview.hidden));
 overview.addEventListener('click', event => { if (event.target === overview) setOverview(false); });
-for (const item of document.querySelectorAll('[data-app]')) {
+workspace.addEventListener('click', event => {
+  if (event.target === workspace || event.target === shortcuts) selectShortcut(null);
+});
+for (const item of shortcuts.querySelectorAll('[data-app]')) {
+  let touch = false;
+  item.addEventListener('pointerdown', event => { touch = event.pointerType === 'touch'; });
+  item.addEventListener('pointercancel', () => { touch = false; });
+  item.addEventListener('click', event => {
+    if (event.detail === 0 || touch) showApp(item.dataset.app);
+    else selectShortcut(item);
+    touch = false;
+  });
+  item.addEventListener('dblclick', () => {
+    if (selectedShortcut === item) showApp(item.dataset.app);
+  });
+}
+for (const item of document.querySelectorAll('.dock [data-app], .overview-apps [data-app]')) {
   item.addEventListener('click', () => showApp(item.dataset.app));
 }

@@ -975,6 +975,20 @@
 #practice-subjects a { position: relative; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 12px 12px 18px; border-radius: 9px; color: var(--text-primary); background: color-mix(in srgb, var(--practice-color, transparent) 8%, var(--bg-surface)); border-color: color-mix(in srgb, var(--practice-color, transparent) 18%, var(--border-subtle)); transition: background .15s, border-color .15s; }
 #practice-subjects a::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--practice-color, var(--text-secondary)); opacity: .5; }
 #practice-subjects a > span:first-child { min-width: 0; line-height: 1.5; }
+#practice-subjects .practice-subject-notice {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #fbbf2466;
+  border-radius: 4px;
+  background: #472e16;
+  color: #ffe192;
+  font: 700 11px/1 var(--font-mono);
+}
 #practice-subjects .practice-nav-count { flex: none; min-width: 25px; padding: 6px; text-align: center; border: 1px solid color-mix(in srgb, var(--practice-color, transparent) 20%, var(--border-subtle)); background: color-mix(in srgb, var(--practice-color, transparent) 13%, var(--bg-page, #09090b)); color: var(--text-primary); }
 #practice-subjects a:first-child { margin-bottom: 5px; padding-left: 12px; background: transparent; font-weight: 600; }
 #practice-subjects a:first-child::before { display: none; }
@@ -991,8 +1005,22 @@
 .practice-toolbar p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
 .practice-toolbar input { flex: 0 1 215px; width: 100%; min-width: 140px; }
 .practice-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-#practice-pc { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 7px; background: var(--accent-titanium); color: var(--accent-contrast); font-size: 13px; font-weight: 650; white-space: nowrap; }
+#practice-pc { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 7px; background: var(--accent-titanium); color: var(--accent-contrast); font-size: 13px; font-weight: 650; white-space: nowrap; }
 #practice-pc:hover { background: #dce6f6; }
+@media (prefers-reduced-motion: no-preference) {
+  #practice-pc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 27%, #93c5fd45 44%, #ffffffb3 52%, #93c5fd45 60%, transparent 73%);
+    animation: practice-pc-shine 2.2s ease-out 2;
+  }
+}
+@keyframes practice-pc-shine {
+  0%, 12% { transform: translateX(-105%); }
+  48%, 100% { transform: translateX(105%); }
+}
 .pc-launching::after {
   content: '';
   position: fixed;

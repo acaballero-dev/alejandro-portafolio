@@ -7,13 +7,10 @@ Actualizado el 4 de diciembre de 2026.
 ### Laboratorio de Python para Lenguajes de marcas
 
 - La asignatura «Lenguajes de marcas» tiene el botón «Abrir PC» junto al título. La carpeta del escritorio Debian se llama «Lenguaje de marcas».
+- El Tema 1 de Python3 tiene sus PDF agrupados por subcategoría. El PC muestra las carpetas y los ejercicios de la selección pública de ese tema.
 - Thonny permite abrir varios archivos del equipo en pestañas de solo lectura, ejecutarlos y responder a `input()` desde la consola.
 
 ## Para más adelante
-
-### [ ] Incorporar los ejercicios de Lenguaje de marcas
-
-- Alejandro quiere ordenar primero la carpeta del USB. La carpeta pública del PC empieza vacía.
 
 ### [ ] Soporte para archivos SQL en el laboratorio
 

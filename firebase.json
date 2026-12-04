@@ -25,6 +25,7 @@
       { "source": "/blog.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/practicas.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/articulo.html", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/pc-virtual/catalogo-publico.json", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/_blog-media/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } }
     ],
     "headers": [
