@@ -1,0 +1,78 @@
+.pdf-window {
+  --pdf-control: #34353d;
+  --pdf-edge: #464752;
+  --pdf-accent: #ffd1c9;
+  width: min(940px, 85%);
+  height: min(790px, calc(100% - var(--dock-space) - 30px));
+  left: max(66px, calc(50% - 470px));
+  top: 4%;
+  background: #23242b;
+}
+.pdf-window .titlebar { background: #2e3039; }
+.pdf-window .window-caption { position: static; flex: 1; width: auto; }
+.pdf-window .app-name { color: #f1e7e5; white-space: nowrap; }
+.pdf-window .app-name img { width: 23px; height: 23px; }
+.pdf-toolbar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 7px 13px; padding: 8px 11px; border-bottom: 1px solid #14151a; background: #25262e; }
+.pdf-tool-group { display: flex; gap: 3px; align-items: center; }
+.pdf-tool-group button, .pdf-download { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 6px; }
+.pdf-tool-group button:not(:disabled):hover, .pdf-tool-group button[aria-expanded="true"] { background: var(--pdf-control); color: var(--pdf-accent); }
+.pdf-tool-group .icon { width: 17px; height: 17px; }
+.pdf-tool-group input, .pdf-tool-group select {
+  padding: 3px 5px;
+  height: 30px;
+  border: 1px solid var(--pdf-edge);
+  border-radius: 5px;
+  background: #191a21;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+#pdf-page { width: 45px; text-align: center; appearance: textfield; }
+#pdf-page::-webkit-inner-spin-button { appearance: none; }
+#pdf-total { min-width: 22px; white-space: nowrap; color: #d3cad0; font-size: 12px; }
+.pdf-download { display: flex; gap: 6px; padding-inline: 8px; margin-left: auto; border: 1px solid #795354; color: var(--pdf-accent); text-decoration: none; font-size: 12px; }
+.pdf-download:hover { background: #473438; }
+.pdf-body { display: flex; flex: 1; min-height: 0; }
+#pdf-pages { flex: 0 0 94px; overflow: auto; padding: 14px 10px; scrollbar-width: thin; border-right: 1px solid #14151a; background: #282932; }
+#pdf-pages button { display: grid; place-content: center; width: 100%; min-height: 36px; margin-bottom: 5px; border: 1px solid transparent; border-radius: 6px; color: #dedde3; font-variant-numeric: tabular-nums; }
+#pdf-pages button:hover { background: var(--pdf-control); }
+#pdf-pages button[aria-current="page"] { color: var(--pdf-accent); border-color: #9b6361; background: #4a3439; }
+.pdf-viewport { --pdf-margin: 16px; flex: 1; min-width: 0; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; background: #1c1d23; }
+.pdf-sheet { box-sizing: content-box; width: fit-content; min-width: calc(100% - 2 * var(--pdf-margin)); min-height: calc(100% - 2 * var(--pdf-margin)); padding: var(--pdf-margin); display: grid; place-items: center; }
+.pdf-sheet canvas { display: block; background: white; box-shadow: 0 3px 15px #0008; }
+.pdf-paper { position: relative; }
+/* PDF.js positions its transparent text over the canvas using these properties. */
+.pdf-text-layer {
+  --min-font-size: 1;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: clip;
+  line-height: 1;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+}
+.pdf-text-layer :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
+.pdf-text-layer span:not(.markedContent) {
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+}
+.pdf-text-layer .markedContent { display: contents; }
+.pdf-text-layer ::selection { color: transparent; background: #537bc969; }
+.pdf-text-layer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.pdf-text-layer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.pdf-text-layer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.pdf-message { min-height: 100%; display: grid; gap: 8px; place-content: center; justify-items: center; padding: 18px; text-align: center; }
+.pdf-message img { width: 46px; }
+.pdf-message p { margin: 0; }
+.pdf-message a { color: var(--pdf-accent); }
+@media (max-width: 720px) {
+  .pdf-window .app-name span, .pdf-download span { display: none; }
+  .pdf-toolbar { gap: 5px 7px; padding: 6px; }
+  .pdf-tool-group { gap: 0; }
+  .pdf-tool-group button { min-width: 27px; }
+  .pdf-tool-group select { max-width: 117px; }
+  #pdf-pages { flex-basis: 54px; padding-inline: 4px; }
+  .pdf-viewport { --pdf-margin: 8px; }
+}

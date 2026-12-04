@@ -22,6 +22,10 @@ https://github.com/pyodide/pyodide/tree/0.27.7
 https://github.com/python/cpython/tree/v3.12.7
 Licencias locales: MPL-2.0.txt y Python.txt.
 
+PDF.js, motor del lector de PDF
+Proyecto de Mozilla. Licencia Apache 2.0 en PDF.js.txt.
+https://mozilla.github.io/pdf.js/
+
 Marca gráfica Debian
 © 1999 Software in the Public Interest, Inc. SVG original de desktop-base/debian-logos.
 https://www.debian.org/logos/

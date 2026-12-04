@@ -38,7 +38,7 @@ button img { pointer-events: none; }
 #clock { font-variant-numeric: tabular-nums; }
 #system-info { justify-self: end; }
 #system-info .icon { width: 15px; height: 15px; }
-.workspace { position: relative; height: calc(100% - 34px); overflow: hidden; isolation: isolate; }
+.workspace { --dock-space: 79px; position: relative; height: calc(100% - 34px); overflow: hidden; isolation: isolate; }
 .debian-mark { position: absolute; width: clamp(72px,7vw,110px); right: 3%; bottom: 3%; opacity: .84; pointer-events: none; user-select: none; }
 .pc-startup { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -87,8 +87,20 @@ button img { pointer-events: none; }
 .window.focused { border-color: #ffffff47; }
 .ide-window { width: min(81%, 1160px); height: min(79%, 795px); left: max(108px, calc(50% - min(40.5%, 580px) + 10px)); top: 5.5%; }
 .files-window { width: min(620px,78%); height: min(460px,77%); left: 15%; top: 14%; }
-.window.maximized { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; border: 0; }
-body:has(.focused.maximized:not([hidden])) .dock { display: none; }
+.window.maximized { inset: 0 0 var(--dock-space) !important; width: auto !important; height: auto !important; border-radius: 0; border: 0; }
+.window-grip { position: absolute; z-index: 8; touch-action: none; }
+.window.maximized .window-grip { display: none; }
+.window-grip:is([data-resize="n"], [data-resize="s"]) { inset-inline: 14px; height: 5px; cursor: ns-resize; }
+.window-grip[data-resize="n"] { top: 0; }
+.window-grip[data-resize="s"] { bottom: 0; }
+.window-grip:is([data-resize="e"], [data-resize="w"]) { inset-block: 14px; width: 5px; cursor: ew-resize; }
+.window-grip[data-resize="e"] { right: 0; }
+.window-grip[data-resize="w"] { left: 0; }
+.window-grip:is([data-resize="ne"], [data-resize="se"], [data-resize="sw"], [data-resize="nw"]) { width: 14px; height: 14px; }
+.window-grip[data-resize="ne"] { top: 0; right: 0; cursor: nesw-resize; }
+.window-grip[data-resize="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+.window-grip[data-resize="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
+.window-grip[data-resize="se"] { bottom: 0; right: 0; cursor: nwse-resize; background: repeating-linear-gradient(135deg, transparent 0 9px, #ffffff70 9px 10px, transparent 10px 12px); }
 @media (min-width: 721px) {
   body:has(.ide-window.maximized.focused) .system-bar { display: none; }
   body:has(.ide-window.maximized.focused) .workspace { height: 100%; }
@@ -211,8 +223,9 @@ kbd { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
 .folder-empty { grid-column: 1 / -1; margin: 24px auto; color: var(--muted); font-size: 13px; }
 .dock { position: absolute; z-index: 12; bottom: max(12px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #ffffff36; border-radius: 19px; background: #24252ce8; box-shadow: 0 4px 20px #0006; }
 .dock button { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; }
-.dock button:hover { background: #ffffff17; }
+.dock button:hover, .dock button.active { background: #ffffff17; }
 .dock button.running::after { content: ""; position: absolute; background: #b8d5fa; width: 8px; height: 3px; bottom: 1px; border-radius: 4px; }
+.dock button.active::after { width: 16px; }
 .dock img { width: 34px; height: 34px; object-fit: contain; }
 .dock > span { height: 27px; width: 1px; background: #ffffff29; margin: 0 2px; }
 .dock .icon { width: 24px; height: 24px; }
@@ -233,6 +246,7 @@ dialog small, dialog a { display: block; margin-top: 10px; }
 .notification { position: fixed; z-index: 20; bottom: 82px; left: 50%; transform: translateX(-50%); max-width: min(90%,560px); padding: 8px 18px; background: #3a3b42; color: white; border: 1px solid #ffffff2b; border-radius: 8px; box-shadow: 0 4px 12px #0006; }
 @media (min-width: 1500px) { .ide-window { top: 7%; } }
 @media (min-width: 721px) and (max-height: 660px) {
+  .workspace { --dock-space: 53px; }
   .ide-window { height: 84%; top: 2%; }
   .dock { bottom: 4px; padding: 2px 6px; }
   .dock button { width: 36px; height: 36px; }
@@ -248,7 +262,7 @@ dialog small, dialog a { display: block; margin-top: 10px; }
   .shortcuts { top: 15px; }
   .debian-mark { width: 55px; right: 10px; bottom: 12px; }
   .window, .window.maximized { inset: 6px 5px 55px !important; width: auto !important; height: auto !important; border: 1px solid #ffffff30; border-radius: 9px; }
-  body:has(.focused.maximized:not([hidden])) .dock { display: flex; }
+  .window-grip { display: none; }
   .titlebar { height: 37px; padding: 0 7px 0 10px; touch-action: auto; }
   .app-name { gap: 5px; font-size: 12px; }
   .app-name img { width: 18px; height: 18px; }

@@ -1,6 +1,7 @@
 import { showSource, readPython } from './editor.js';
 import { resetConsole, run, running, stop } from './execution.js';
 import { showApp, maximize, setOverview } from './windows.js';
+import { openPdf } from './pdf-viewer.js';
 
 const $ = selector => document.querySelector(selector);
 const files = new Map();
@@ -104,11 +105,17 @@ function entryButton(view, path, open) {
 }
 
 function openEntry(file) {
-  if (file.url) window.open(file.url, '_blank', 'noopener,noreferrer');
+  if (isPdf(file)) openPdf(file);
+  else if (file.url) window.open(file.url, '_blank', 'noopener,noreferrer');
   else openFile(file.path);
 }
 
+function isPdf(file) {
+  return Boolean(file.url && /\.pdf$/i.test(file.name));
+}
+
 function fileIcon(file) {
+  if (isPdf(file)) return icon('pdf.svg');
   return file.url ? glyph('document') : icon('python.png');
 }
 
