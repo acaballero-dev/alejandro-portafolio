@@ -1012,34 +1012,41 @@
   #practice-pc::after {
     content: '';
     position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #edf5ff;
+    inset: -9px;
+    --pc-particle: radial-gradient(circle, var(--pc-particle-color) 1px, transparent 2px);
+    background-image:
+      var(--pc-particle), var(--pc-particle), var(--pc-particle), var(--pc-particle),
+      var(--pc-particle), var(--pc-particle), var(--pc-particle), var(--pc-particle),
+      var(--pc-particle), var(--pc-particle), var(--pc-particle), var(--pc-particle),
+      var(--pc-particle), var(--pc-particle);
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
     opacity: 0;
     pointer-events: none;
-    animation: practice-pc-particles 3.2s ease-out infinite;
+    animation: practice-pc-particles 2.8s ease-out infinite;
   }
   #practice-pc::before {
-    top: -3px;
-    right: 12px;
-    --particle-x: 9px;
-    --particle-y: -9px;
-    box-shadow: -7px -1px 0 -0.5px #99bff0, 7px -3px 2px #cddfff, 14px 0 0 -0.5px #9fb6da;
+    --pc-particle-color: #edf5ff;
+    background-position:
+      9% 9%, 24% 0%, 43% 5%, 68% 0%, 89% 7%,
+      98% 20%, 100% 52%, 97% 81%,
+      81% 100%, 54% 94%, 28% 100%, 13% 93%,
+      1% 72%, 0% 34%;
   }
   #practice-pc::after {
-    right: -3px;
-    bottom: 8px;
-    --particle-x: 11px;
-    --particle-y: 1px;
-    box-shadow: 1px -6px 0 -0.5px #a0bdf0, 3px 6px 2px #cddfff;
-    animation-delay: 160ms;
+    --pc-particle-color: #93c5fd;
+    background-position:
+      15% 2%, 34% 8%, 59% 0%, 79% 4%, 96% 8%,
+      100% 34%, 97% 68%, 94% 93%,
+      69% 97%, 39% 100%, 19% 96%, 5% 90%,
+      0% 56%, 2% 20%;
+    animation-delay: 300ms;
   }
 }
 @keyframes practice-pc-particles {
-  0%, 10% { opacity: 0; transform: scale(0.5); }
-  18% { opacity: 0.9; }
-  36%, 100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0.55); }
+  0% { opacity: 0; transform: scale(0.98); }
+  12% { opacity: 0.95; }
+  28%, 100% { opacity: 0; transform: scale(1.26, 1.42); }
 }
 .pc-launching::after {
   content: '';
