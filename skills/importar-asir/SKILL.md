@@ -20,7 +20,7 @@ Aplicar al checkout actual de `acaballero-dev/alejandro-portafolio`, Firebase `a
 ## Temario: página del tema
 
 - Separar **«Recursos y enlaces del temario»** de **«Actividades»**. Los apuntes y vídeos van en recursos; las prácticas reales, en el bloque automático de actividades del mismo tema.
-- En Fundamentos de Hardware, mostrar primero el apartado de actividades: título «Actividades», una frase introductoria breve y, justo debajo, el bloque automático de prácticas. Los recursos y enlaces van después. Mantener el orden al guardar y comprobarlo en el lector.
+- En todas las asignaturas, mostrar primero «Actividades» con el bloque automático de prácticas y sus portadas. Elegir una composición de tarjetas que encaje con el número de prácticas y se lea bien en móvil. Los recursos y enlaces van después. Añadir una frase introductoria solo si aporta información concreta. Mantener el orden al guardar y comprobarlo en el lector.
 - Descargar los PDF originales que falten a la carpeta local de ese tema, sin sustituir archivos diferentes del mismo nombre. Subirlos con el widget **Archivo** a Storage: nombre, tipo, tamaño y abrir/descargar. Conservar los bytes originales.
 - Para vídeos usar la URL externa final, no el intermediario de Moodle. No descargar vídeos ni convertir las diapositivas en una práctica.
 - Usar los bloques y ajustes del editor de páginas: estilo oscuro del blog, espaciado compacto y jerarquía clara. Preservar el diseño anterior y el funcionamiento de «Todos los temas».
