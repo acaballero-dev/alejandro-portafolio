@@ -302,7 +302,7 @@
           ? (block.size < 1024 * 1024 ? `${(block.size / 1024).toFixed(1)} KB` : `${(block.size / (1024 * 1024)).toFixed(2)} MB`)
           : '';
         const attType = block.mime ? String(block.mime).split('/').pop().toUpperCase() : (attName.includes('.') ? attName.split('.').pop().toUpperCase() : 'ARCHIVO');
-        return `<a class="block-attachment" href="${escapeHtml(attUrl)}" download="${escapeHtml(attName)}" target="_blank" rel="noopener">
+        return `<a class="block-attachment" href="${escapeHtml(window.blogProperties?.publicMediaUrl(attUrl, true) || attUrl)}" download="${escapeHtml(attName)}" target="_blank" rel="noopener">
                   <span class="block-attachment-icon">${attIcon}</span>
                   <span class="block-attachment-info">
                     <span class="block-attachment-name">${escapeHtml(attName)}</span>
@@ -483,7 +483,7 @@
       <dt class="article-property-label">${escapeHtml(name)}</dt>
       <dd class="article-property-value${files ? ' article-property-files' : ''}">${content}</dd>
     </div>` : '';
-    const attachment = (file, primary = false) => `<a class="article-property-chip article-property-file${primary ? ' article-property-file-primary' : ''}" href="${escapeHtml(file.url)}" download="${escapeHtml(file.name)}" target="_blank" rel="noopener">
+    const attachment = (file, primary = false) => `<a class="article-property-chip article-property-file${primary ? ' article-property-file-primary' : ''}" href="${escapeHtml(model.publicMediaUrl(file.url, true))}" download="${escapeHtml(file.name)}" target="_blank" rel="noopener">
       <span class="article-property-chip-mark" aria-hidden="true">${model.fileTypeLabel(file.name)}</span>
       <span class="article-property-chip-body">
         <span class="article-property-chip-purpose">${primary ? 'Enunciado' : 'Archivo adjunto'}</span>
@@ -592,6 +592,13 @@
         <button class="btn btn-secondary btn-sm" id="btn-share-post">🔗 Compartir artículo</button>
       </div>
     `;
+    if (window.blogProperties?.publicMediaUrl) {
+      for (const image of target.querySelectorAll('img[src]')) {
+        const src = image.getAttribute('src');
+        const local = window.blogProperties.publicMediaUrl(src);
+        if (local !== src) image.setAttribute('src', local);
+      }
+    }
   }
 
   function activateArticle(target, title) {

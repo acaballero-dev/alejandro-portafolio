@@ -23,7 +23,7 @@ export function renderFile(doc,block,{allowLocal=false}={}){
   metadata.hidden=!options.metadata;
   name.hidden=!options.metadata;
   info.append(title);if(!options.plain){if(block.title)info.append(name);info.append(metadata);}
-  let href=file.url;
+  let href=properties.publicMediaUrl(file.url);
   const view=doc.defaultView;
   if(href.startsWith('data:')&&view?.URL.createObjectURL){
     const [header,encoded]=href.split(',');const bytes=Uint8Array.from(view.atob(encoded),c=>c.charCodeAt(0));
@@ -31,7 +31,7 @@ export function renderFile(doc,block,{allowLocal=false}={}){
   }
   const actions=doc.createElement('div');actions.className='topic-file-actions';
   actions.hidden=!options.actions;
-  for(const download of [false,true]){const link=doc.createElement('a');link.href=href;link.textContent=download?'Descargar':'Abrir ↗';link.setAttribute('aria-label',(download?'Descargar ':'Abrir ')+file.name);if(download)link.download=file.name;else{link.target='_blank';link.rel='noopener noreferrer';}actions.append(link);}
+  for(const download of [false,true]){const link=doc.createElement('a');link.href=download&&!card.dataset.localUrl?properties.publicMediaUrl(file.url,true):href;link.textContent=download?'Descargar':'Abrir ↗';link.setAttribute('aria-label',(download?'Descargar ':'Abrir ')+file.name);if(download)link.download=file.name;else{link.target='_blank';link.rel='noopener noreferrer';}actions.append(link);}
   const primary=doc.createElement('a');primary.className='topic-file-primary';primary.href=href;primary.target='_blank';primary.rel='noopener noreferrer';primary.setAttribute('aria-label','Abrir '+file.name);primary.append(icon,info);
   card.append(primary);if(!options.plain)card.append(actions);return card;
 }

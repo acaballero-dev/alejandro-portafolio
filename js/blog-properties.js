@@ -49,6 +49,7 @@
   const objectPath = /^\/_blog-media\/file\/blog-files\/[a-z0-9_-][a-z0-9_.-]{0,511}$/i;
   const previewPath = /^\/_editor-beta-media\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   const storagePath = /^\/v0\/b\/alejandro-portafolio\.firebasestorage\.app\/o\/blog-files%2f[a-z0-9_-][a-z0-9_.-]{0,511}$/i;
+  const publicStoragePath = /^\/v0\/b\/alejandro-portafolio\.firebasestorage\.app\/o\/(blog-(?:files|images))%2f([a-z0-9_-][a-z0-9_.-]{0,511})$/i;
   const cleanText = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
   const fileName = (value) => typeof value === 'string'
     ? value.replace(/[\\/\u0000-\u001f\u007f]/g, '').trim()
@@ -75,6 +76,17 @@
     return url.origin === 'https://firebasestorage.googleapis.com' &&
       storagePath.test(url.pathname) && url.searchParams.get('alt') === 'media' &&
       /^[a-z0-9_-]{1,256}$/i.test(url.searchParams.get('token') || '') && !url.hash ? safe : '';
+  }
+
+  function publicMediaUrl(input, download = false) {
+    const safe = resourceUrl(input);
+    if (!safe) return input;
+    const url = new URL(safe);
+    if (url.origin !== 'https://firebasestorage.googleapis.com' || url.searchParams.get('alt') !== 'media') return input;
+    const path = publicStoragePath.exec(url.pathname);
+    const token = url.searchParams.get('token') || '';
+    if (!path || !/^[a-z0-9_-]{1,256}$/i.test(token)) return input;
+    return `/_blog-media/public-file/${path[1]}/${path[2]}?token=${encodeURIComponent(token)}${download ? '&download=1' : ''}`;
   }
 
   function normalizeFile(input, pdfOnly = false) {
@@ -263,7 +275,7 @@
   }
 
   const model = {
-    normalize, normalizeCustom, prepareFile, fileUrl, resourceUrl, formatFileSize, fileTypeLabel,
+    normalize, normalizeCustom, prepareFile, fileUrl, publicMediaUrl, resourceUrl, formatFileSize, fileTypeLabel,
     dateValue, entries, hasValue, formatValue, resolveRelated, presetFields, customTypes, LIMITS, statuses, difficulties,
     fileAccept: Object.keys(fileTypes).map(extension => '.' + extension).join(','),
   };
