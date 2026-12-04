@@ -6,9 +6,11 @@ const windows = [...document.querySelectorAll('.window')];
 const dock = document.querySelector('.dock');
 const dockApps = [...dock.querySelectorAll('[data-app]')];
 const mobile = window.matchMedia('(max-width: 720px)');
+export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const windowName = win => win.getAttribute('aria-label');
 const appWindow = item => document.getElementById(item.dataset.app);
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const windowMotions = new WeakMap();
 let selectedShortcut = null;
 
 function selectShortcut(shortcut) {
@@ -26,8 +28,8 @@ export function setOverview(show) {
   }
 }
 
-function focusWindow(win) {
-  if (win) {
+function focusWindow(win, raise = true) {
+  if (win && raise && !win.classList.contains('focused')) {
     windows.splice(windows.indexOf(win), 1);
     windows.push(win);
   }
@@ -42,7 +44,7 @@ function dockIndicators() {
   for (const item of dockApps) {
     const win = appWindow(item);
     const running = win.dataset.open === 'true';
-    const active = running && !win.hidden && win.classList.contains('focused');
+    const active = running && !win.hidden && !win.inert && win.classList.contains('focused');
     item.classList.toggle('running', running);
     item.classList.toggle('active', active);
     if (item.hasAttribute('data-transient')) item.hidden = !running;
@@ -52,31 +54,67 @@ function dockIndicators() {
   }
 }
 
+function moveWindow(win, show, dockMotion, after) {
+  const previous = windowMotions.get(win);
+  const style = previous && getComputedStyle(win);
+  const current = style && { opacity: style.opacity, transform: style.transform };
+  previous?.cancel();
+  windowMotions.delete(win);
+  if (reducedMotion.matches) {
+    after?.();
+    return;
+  }
+  const visible = { opacity: 1, transform: 'none' };
+  const recessed = { opacity: 0, transform: dockMotion ? 'translateY(26px) scale(.93)' : 'translateY(10px) scale(.96)' };
+  const motion = win.animate([current || (show ? recessed : visible), show ? visible : recessed], {
+    duration: show ? 195 : 150,
+    easing: show ? 'cubic-bezier(.16, 1, .3, 1)' : 'cubic-bezier(.4, 0, .7, .4)',
+    fill: 'both',
+  });
+  windowMotions.set(win, motion);
+  motion.finished.then(() => {
+    if (windowMotions.get(win) !== motion) return;
+    windowMotions.delete(win);
+    after?.();
+    motion.cancel();
+  }, () => {});
+}
+
 export function showApp(id) {
   const win = document.getElementById(id);
+  const revealing = win.hidden || win.inert;
+  const restoring = win.dataset.open === 'true';
   selectShortcut(null);
   setOverview(false);
   win.hidden = false;
+  win.inert = false;
   win.dataset.open = 'true';
   focusWindow(win);
   fitWindow(win);
+  if (revealing) {
+    moveWindow(win, true, restoring);
+    document.dispatchEvent(new Event('open' + id));
+  }
   const control = win.querySelector('[aria-selected="true"]') ||
     win.querySelector('.toolbar [data-command="local"], .file-navigation button:not(:disabled), .pdf-viewport');
   control?.focus({ preventScroll: true });
 }
 
 function hideWindow(win, close) {
-  win.hidden = true;
-  if (close) {
-    win.dataset.open = 'false';
-    setMaximized(win, false);
-    document.dispatchEvent(new Event('close' + win.id));
-  }
-  const other = windows.findLast(item => !item.hidden);
-  focusWindow(other);
+  win.inert = true;
+  if (close) win.dataset.open = 'false';
+  const other = windows.findLast(item => !item.hidden && !item.inert);
+  focusWindow(other, false);
   const focus = dockApps.find(item => appWindow(item) === win && !item.hidden) ||
     other?.querySelector('button') || shortcuts.querySelector('button');
   focus?.focus({ preventScroll: true });
+  moveWindow(win, false, !close, () => {
+    win.hidden = true;
+    if (close) {
+      setMaximized(win, false);
+      document.dispatchEvent(new Event('close' + win.id));
+    }
+  });
 }
 
 export function maximize(win) {
@@ -98,7 +136,7 @@ function bounds() {
 }
 
 function fitWindow(win) {
-  if (mobile.matches || win.hidden || win.classList.contains('maximized')) return;
+  if (mobile.matches || win.hidden || win.inert || win.classList.contains('maximized')) return;
   const { width, height } = bounds();
   if (win.offsetWidth > width) win.style.width = width + 'px';
   if (win.offsetHeight > height) win.style.height = height + 'px';
@@ -212,7 +250,7 @@ for (const item of shortcuts.querySelectorAll('[data-app]')) {
 for (const item of dockApps) {
   item.addEventListener('click', () => {
     const win = appWindow(item);
-    if (overview.hidden && !win.hidden && win.classList.contains('focused')) hideWindow(win, false);
+    if (overview.hidden && !win.hidden && !win.inert && win.classList.contains('focused')) hideWindow(win, false);
     else showApp(win.id);
   });
 }

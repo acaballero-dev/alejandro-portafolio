@@ -102,8 +102,8 @@ button img { pointer-events: none; }
 .window-grip[data-resize="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
 .window-grip[data-resize="se"] { bottom: 0; right: 0; cursor: nwse-resize; background: repeating-linear-gradient(135deg, transparent 0 9px, #ffffff70 9px 10px, transparent 10px 12px); }
 @media (min-width: 721px) {
-  body:has(.ide-window.maximized.focused) .system-bar { display: none; }
-  body:has(.ide-window.maximized.focused) .workspace { height: 100%; }
+  body:has(.ide-window.maximized:is(.focused, [inert]):not([hidden])) .system-bar { display: none; }
+  body:has(.ide-window.maximized:is(.focused, [inert]):not([hidden])) .workspace { height: 100%; }
 }
 .titlebar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 43px; flex: none; background: linear-gradient(#393b40,#34363a); border-bottom: 1px solid #151619; padding: 0 10px 0 16px; user-select: none; touch-action: none; }
 .app-name { display: flex; align-items: center; gap: 9px; font-weight: 700; }
@@ -215,7 +215,9 @@ kbd { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
 #crumbs { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 #crumbs > * { flex: none; }
 #crumbs button, .crumb-current { display: inline-block; width: auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 7px; color: var(--ink); font-size: 13px; }
-.file-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill,minmax(106px,1fr)); align-content: start; gap: 6px; padding: 17px; }
+.file-view { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.file-grid { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill,minmax(106px,1fr)); align-content: start; gap: 6px; padding: 17px; }
+.file-grid[inert] { position: absolute; inset: 0; pointer-events: none; }
 .file-grid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 10px 5px; border-radius: 8px; overflow-wrap: anywhere; text-align: center; font-size: 13px; }
 .file-grid button:hover { background: #ffffff0c; }
 .file-grid button[aria-pressed="true"] { background: #374c68; box-shadow: inset 0 0 0 1px #7495bf; color: #eff5ff; }

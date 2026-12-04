@@ -63,7 +63,7 @@ function updateControls() {
   zoomIn.disabled = !count || (session?.scale ?? 1) >= zoomSteps.at(-1);
 }
 
-function selectPage(page) {
+function selectPage(page, fromBottom = false) {
   if (!session?.document) return;
   const oldPage = session.page;
   const number = Math.max(1, Math.min(Number.isFinite(page) ? Math.round(page) : oldPage, session.document.numPages));
@@ -74,6 +74,7 @@ function selectPage(page) {
   const current = pageList.children[number - 1];
   current.setAttribute('aria-current', 'page');
   if (!pageList.hidden) current.scrollIntoView({ block: 'nearest' });
+  session.scrollToBottom = fromBottom;
   viewport.scrollTo(0, 0);
   scheduleRender();
 }
@@ -151,6 +152,10 @@ async function render(current, revision) {
     sheet.replaceChildren(paper);
     sheet.hidden = false;
     message.hidden = true;
+    if (current.scrollToBottom) {
+      viewport.scrollTop = viewport.scrollHeight;
+      current.scrollToBottom = false;
+    }
     addTextLayer(current, page, view, paper);
   } catch (error) {
     if (isCurrent() && error.name !== 'RenderingCancelledException') {
@@ -177,7 +182,7 @@ export async function openPdf(file) {
     return;
   }
   stopSession();
-  const current = { file, page: 1, rotation: 0, scale: 1, revision: 0 };
+  const current = { file, page: 1, rotation: 0, scale: 1, revision: 0, wheelPauseUntil: 0 };
   session = current;
   const title = byId('title');
   title.textContent = title.title = file.name;
@@ -244,5 +249,28 @@ rotate.addEventListener('click', () => {
   viewport.scrollTo(0, 0);
   scheduleRender();
 });
+document.getElementById('pdf').addEventListener('keydown', event => {
+  if (!session?.document || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.target.closest('input, select, [data-resize]')) return;
+  const step = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  selectPage(session.page + step);
+});
+viewport.addEventListener('wheel', event => {
+  if (!session?.document || sheet.hidden || event.ctrlKey || event.shiftKey ||
+      !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  const step = Math.sign(event.deltaY);
+  const remaining = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+  if (step > 0 ? remaining > 2 : viewport.scrollTop > 2) {
+    session.wheelPauseUntil = 0;
+    return;
+  }
+  event.preventDefault();
+  const page = session.page + step;
+  if (event.timeStamp < session.wheelPauseUntil || page < 1 || page > session.document.numPages) return;
+  session.wheelPauseUntil = event.timeStamp + 230;
+  selectPage(page, step < 0 && remaining > 2);
+}, { passive: false });
 new ResizeObserver(scheduleRender).observe(viewport);
 document.addEventListener('closepdf', stopSession);

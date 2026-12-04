@@ -5,7 +5,10 @@ const input = document.querySelector('#console-input');
 const state = document.querySelector('#state');
 const assistant = document.querySelector('#assistant-output');
 let active = null;
+let prepared = null;
+let keepWarm = false;
 let waiting = false;
+const startupLimit = 45000;
 
 export function running() { return active !== null; }
 
@@ -37,11 +40,15 @@ export function resetConsole() {
   }
 }
 
+function release(interpreter) {
+  clearTimeout(interpreter.timeout);
+  interpreter.port.close();
+  interpreter.frame.remove();
+}
+
 function finish(label) {
   if (active) {
-    clearTimeout(active.timeout);
-    active.port.close();
-    active.frame.remove();
+    release(active);
     if (label === 'Error') assistant.textContent = active.error.trim().split('\n').at(-1);
   }
   active = null;
@@ -52,6 +59,7 @@ function finish(label) {
   line('>>> ', 'prompt');
   status(label);
   document.dispatchEvent(new Event('runstatechange'));
+  if (label !== 'Error') warmInterpreter();
 }
 
 export function stop() {
@@ -60,23 +68,105 @@ export function stop() {
   finish('Detenida');
 }
 
+function startProgram(interpreter) {
+  interpreter.port.postMessage({ type: 'run', program: interpreter.program });
+  interpreter.program = null;
+}
+
+function fail(interpreter, message) {
+  if (prepared === interpreter) {
+    release(interpreter);
+    prepared = null;
+  } else if (active === interpreter) {
+    active.error = message;
+    line('\n' + message + '\n', 'stderr');
+    finish('Error');
+  }
+}
+
+function receive(interpreter, message) {
+  if (message.type === 'ready') {
+    interpreter.ready = true;
+    if (active === interpreter) startProgram(interpreter);
+    else clearTimeout(interpreter.timeout);
+    return;
+  }
+  if (message.type === 'failure') {
+    fail(interpreter, String(message.message));
+    return;
+  }
+  if (active !== interpreter) return;
+  if (message.type === 'started') {
+    clearTimeout(active.timeout);
+    document.querySelector('#version').textContent = message.version;
+    status('En ejecución', true);
+  } else if (message.type === 'output' && Array.isArray(message.chunks)) {
+    for (const { stream, text } of message.chunks) {
+      if (typeof text === 'string') {
+        if (stream === 'stderr') active.error = (active.error + text).slice(-4096);
+        line(text, ['stderr', 'notice'].includes(stream) ? stream : 'stdout');
+      }
+    }
+  } else if (message.type === 'input') {
+    waiting = true;
+    status('Espera una respuesta', true);
+    form.hidden = false;
+    interpreter.showShell();
+    input.focus();
+    transcript.scrollTop = transcript.scrollHeight;
+  } else if (message.type === 'done') {
+    finish(message.ok ? 'Terminada' : 'Error');
+  }
+}
+
+function createInterpreter() {
+  const frame = document.createElement('iframe');
+  const { port1, port2 } = new MessageChannel();
+  const interpreter = { frame, port: port1, ready: false, error: '' };
+  frame.hidden = true;
+  frame.title = 'Intérprete aislado';
+  frame.sandbox = 'allow-scripts';
+  frame.allow = 'cross-origin-isolated *';
+  frame.src = new URL('./engine/engine.html', import.meta.url);
+  port1.onmessage = event => receive(interpreter, event.data);
+  frame.addEventListener('load', () => frame.contentWindow.postMessage({ type: 'prepare' }, '*', [port2]), { once: true });
+  document.body.append(frame);
+  return interpreter;
+}
+
+function warmInterpreter() {
+  if (!keepWarm || active || prepared) return;
+  try {
+    const interpreter = createInterpreter();
+    prepared = interpreter;
+    interpreter.timeout = setTimeout(() => fail(interpreter, 'No se pudo iniciar Python.'), startupLimit);
+  } catch {
+    // An explicit run can retry and show any startup error in the console.
+  }
+}
+
+export function prepareInterpreter() {
+  keepWarm = true;
+  warmInterpreter();
+}
+
+export function closeInterpreter() {
+  keepWarm = false;
+  if (prepared) release(prepared);
+  prepared = null;
+  stop();
+}
+
 export function run(file, files, folderName, showShell) {
   if (active || !file) return;
   try {
-    const frame = document.createElement('iframe');
-    const { port1, port2 } = new MessageChannel();
-    const program = { folderName, path: file.path, files: [...files].map(({ path, bytes }) => ({ path, bytes })) };
-    frame.hidden = true;
-    frame.title = 'Intérprete aislado';
-    frame.sandbox = 'allow-scripts';
-    frame.allow = 'cross-origin-isolated *';
-    frame.src = new URL('./engine/engine.html', import.meta.url);
-    const fail = message => {
-      active.error = message;
-      line('\n' + message + '\n', 'stderr');
-      finish('Error');
-    };
-    active = { frame, port: port1, error: '', timeout: setTimeout(() => fail('No se pudo iniciar Python.'), 45000) };
+    const interpreter = prepared || createInterpreter();
+    prepared = null;
+    active = interpreter;
+    interpreter.showShell = showShell;
+    interpreter.program = { folderName, path: file.path, files: files.map(({ path, bytes }) => ({ path, bytes })) };
+    clearTimeout(interpreter.timeout);
+    interpreter.timeout = setTimeout(() => fail(interpreter, 'No se pudo iniciar Python.'), startupLimit);
     assistant.textContent = '';
     status('Iniciando Python…', true);
     document.dispatchEvent(new Event('runstatechange'));
@@ -84,35 +174,7 @@ export function run(file, files, folderName, showShell) {
     if (output.textContent.length > 96000) output.replaceChildren();
     line('%Run ' + file.path + '\n', 'command');
 
-    port1.onmessage = event => {
-      if (active?.frame !== frame) return;
-      const message = event.data;
-      if (message.type === 'started') {
-        clearTimeout(active.timeout);
-        document.querySelector('#version').textContent = message.version;
-        status('En ejecución', true);
-      } else if (message.type === 'output' && Array.isArray(message.chunks)) {
-        for (const { stream, text } of message.chunks) {
-          if (typeof text === 'string') {
-            if (stream === 'stderr') active.error = (active.error + text).slice(-4096);
-            line(text, ['stderr', 'notice'].includes(stream) ? stream : 'stdout');
-          }
-        }
-      } else if (message.type === 'input') {
-        waiting = true;
-        status('Espera una respuesta', true);
-        form.hidden = false;
-        showShell();
-        input.focus();
-        transcript.scrollTop = transcript.scrollHeight;
-      } else if (message.type === 'done') {
-        finish(message.ok ? 'Terminada' : 'Error');
-      } else if (message.type === 'failure') {
-        fail(String(message.message));
-      }
-    };
-    frame.addEventListener('load', () => frame.contentWindow.postMessage({ type: 'run', program }, '*', [port2]), { once: true });
-    document.body.append(frame);
+    if (interpreter.ready) startProgram(interpreter);
   } catch (error) {
     line('\n' + error.message + '\n', 'stderr');
     finish('Error');
@@ -140,4 +202,7 @@ input.addEventListener('input', () => input.setCustomValidity(''));
 input.addEventListener('keydown', event => {
   if (event.ctrlKey && event.key.toLowerCase() === 'd') { event.preventDefault(); submit(true); }
 });
-window.addEventListener('pagehide', () => { if (active) stop(); });
+window.addEventListener('pagehide', closeInterpreter);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && document.querySelector('#ide').dataset.open === 'true') prepareInterpreter();
+});

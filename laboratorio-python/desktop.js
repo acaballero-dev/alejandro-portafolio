@@ -1,6 +1,6 @@
 import { showSource, readPython } from './editor.js';
-import { resetConsole, run, running, stop } from './execution.js';
-import { showApp, maximize, setOverview } from './windows.js';
+import { closeInterpreter, prepareInterpreter, resetConsole, run, running, stop } from './execution.js';
+import { showApp, maximize, setOverview, reducedMotion } from './windows.js';
 import { openPdf } from './pdf-viewer.js';
 
 const $ = selector => document.querySelector(selector);
@@ -15,6 +15,7 @@ const localGroup = 'Del equipo';
 const menus = [...document.querySelectorAll('.menubar details')];
 let current = '';
 let folder = '';
+let folderMotion;
 let toastTimer;
 const mobile = matchMedia('(max-width: 720px)');
 
@@ -213,16 +214,54 @@ function renderEditor() {
   renderTree();
   commandsState();
 }
+function animateFolder(grid, previous, scrollTop, backwards) {
+  const offset = backwards ? -22 : 22;
+  const timing = { duration: 185, easing: 'cubic-bezier(.2, .75, .3, 1)' };
+  previous.removeAttribute('id');
+  previous.inert = true;
+  grid.after(previous);
+  previous.scrollTop = scrollTop;
+  const leave = previous.animate([
+    { opacity: 1, transform: 'none' },
+    { opacity: 0, transform: 'translateX(' + -offset + 'px)' },
+  ], { ...timing, fill: 'forwards' });
+  const enter = grid.animate([
+    { opacity: 0, transform: 'translateX(' + offset + 'px)' },
+    { opacity: 1, transform: 'none' },
+  ], timing);
+  const cancel = () => {
+    leave.cancel();
+    enter.cancel();
+    previous.remove();
+    if (folderMotion === cancel) folderMotion = null;
+  };
+  folderMotion = cancel;
+  enter.finished.then(cancel, cancel);
+}
+
 function renderFolder(path = folder) {
+  const changed = folder !== path;
+  const backwards = changed && (!path || folder.startsWith(path + '/'));
+  const oldFolder = folder;
   folder = path;
   const branch = folders.get(path);
   const grid = $('#file-grid');
   const crumbs = $('#crumbs');
+  const up = $('#up');
+  const active = document.activeElement;
+  const restoreFocus = changed && (grid.contains(active) || crumbs.contains(active) || (active === up && !path));
+  const shouldAnimate = changed && !reducedMotion.matches && !$('#files').hidden && !$('#files').inert;
+  if (changed) {
+    folderMotion?.();
+    selected[grid.id] = backwards ? oldFolder.split('/').slice(0, path ? path.split('/').length + 1 : 1).join('/') : '';
+  }
+  const previous = shouldAnimate ? grid.cloneNode(true) : null;
+  const scrollTop = grid.scrollTop;
   grid.replaceChildren();
   const root = button(folderName, () => renderFolder(''));
   root.textContent = folderName;
   crumbs.replaceChildren(root);
-  $('#up').disabled = !path;
+  up.disabled = !path;
   if (path) {
     let location = '';
     for (const name of path.split('/')) {
@@ -253,6 +292,9 @@ function renderFolder(path = folder) {
   const count = branch.folders.size + branch.files.size;
   if (!count) grid.append(element('p', 'Esta carpeta está vacía.', 'folder-empty'));
   $('#file-count').textContent = count + (count === 1 ? ' elemento' : ' elementos');
+  if (changed) grid.scrollTop = 0;
+  if (restoreFocus) (grid.querySelector('[aria-pressed="true"]') || grid.querySelector('button') || grid).focus();
+  if (previous) animateFolder(grid, previous, scrollTop, backwards);
 }
 function commandsState() {
   const hasFile = files.has(current);
@@ -346,11 +388,11 @@ $('#tabs').addEventListener('keydown', event => {
   } else if (event.key === 'Delete') closeTab(current);
 });
 document.addEventListener('runstatechange', commandsState);
-document.addEventListener('closeide', stop);
+document.addEventListener('openide', prepareInterpreter);
+document.addEventListener('closeide', closeInterpreter);
 $('#system-info').addEventListener('click', commands.help);
 $('#close-about').addEventListener('click', () => $('#about').close());
 $('#up').addEventListener('click', () => {
-  selected['file-grid'] = folder;
   renderFolder(parentPath(folder));
 });
 const grid = $('#file-grid');

@@ -43,10 +43,34 @@ async function getAsset(root, name) {
   return response;
 }
 
+async function runProgram({ folderName, files, path }, python, backend, version) {
+  try {
+    const home = '/home/alejandro/' + folderName;
+    for (const file of files) {
+      if (!file.path.split('/').every(part => part && part !== '.' && part !== '..' && !part.includes('\\'))) {
+        throw new Error('Ruta de ejercicio no válida.');
+      }
+      const filename = home + '/' + file.path;
+      python.FS.mkdirTree(filename.slice(0, filename.lastIndexOf('/')));
+      python.FS.writeFile(filename, file.bytes);
+      python.FS.chmod(filename, 0o444);
+    }
+    self.postMessage({ type: 'started', version });
+    const ok = backend.run_file(home + '/' + path);
+    flush();
+    self.postMessage({ type: 'done', ok });
+  } catch (error) {
+    flush();
+    self.postMessage({ type: 'failure', message: String(error.message || error) });
+  } finally {
+    backend.destroy();
+  }
+}
+
 self.onmessage = async ({ data }) => {
+  self.onmessage = null;
   try {
     const root = new URL(data.runtimeRoot);
-    const home = '/home/alejandro/' + data.folderName;
     importScripts(new URL('runtime/pyodide.js', root).href);
     const [python, archive, bridge] = await Promise.all([
       loadPyodide({ indexURL: new URL('runtime/', root).href }),
@@ -57,22 +81,19 @@ self.onmessage = async ({ data }) => {
     python.unpackArchive(archive, 'zip', { extractDir: '/opt/thonny' });
     python.FS.writeFile('/opt/thonny/web_backend.py', bridge);
     python.registerJsModule('lab_io', { write, read_line: () => readLine(data.shared) });
-    for (const file of data.files) {
-      if (!file.path.split('/').every(part => part && part !== '.' && part !== '..' && !part.includes('\\'))) {
-        throw new Error('Ruta de ejercicio no válida.');
-      }
-      const filename = home + '/' + file.path;
-      python.FS.mkdirTree(filename.slice(0, filename.lastIndexOf('/')));
-      python.FS.writeFile(filename, file.bytes);
-      python.FS.chmod(filename, 0o444);
-    }
     python.runPython("import sys\nsys.path.insert(0, '/opt/thonny')");
     const backend = python.pyimport('web_backend');
-    self.postMessage({ type: 'started', version: python.runPython("sys.version.split()[0]") });
-    const ok = backend.run_file(home + '/' + data.path);
-    backend.destroy();
-    flush();
-    self.postMessage({ type: 'done', ok });
+    const version = python.runPython("sys.version.split()[0]");
+    if (Array.isArray(data.files)) {
+      runProgram(data, python, backend, version);
+      return;
+    }
+    self.onmessage = ({ data }) => {
+      if (data.type !== 'run') return;
+      self.onmessage = null;
+      runProgram(data.program, python, backend, version);
+    };
+    self.postMessage({ type: 'ready' });
   } catch (error) {
     flush();
     self.postMessage({ type: 'failure', message: String(error.message || error) });
