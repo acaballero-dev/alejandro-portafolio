@@ -3,6 +3,11 @@ import {richMarkup} from '../../editor-beta/document.js';
 import {decorateResource,decorateResourceBlock,documentIcon,linkIcon} from './resources.mjs';
 export {decorateResourceBlock} from './resources.mjs';
 
+const portfolioOrigins = new Set([
+  'https://alejandro-portafolio.web.app',
+  'https://alejandro-portafolio.firebaseapp.com',
+]);
+
 export function renderFile(doc,block,{allowLocal=false}={}){
   const file=topicFile(block.file,{allowLocal});
   const card=doc.createElement('div');card.className='topic-file';
@@ -40,13 +45,18 @@ export function renderLink(doc,block){
   const candidate=safeImage(block.url||'');
   const url=/^https?:\/\//i.test(candidate)?candidate:'';
   if(!url){const empty=doc.createElement('div');empty.className='image-empty';empty.textContent='Añade la dirección del recurso en el panel lateral.';return empty;}
-  const link=doc.createElement('a');link.className='resource-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  const destination = new URL(url);
+  const link=doc.createElement('a');link.className='resource-link';link.href=url;
+  if (destination.origin !== doc.location?.origin && !portfolioOrigins.has(destination.origin)) {
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+  }
   const options=decorateResource(link,block);
-  if(options.icon){const icon=doc.createElement('span');icon.className='resource-link-icon';icon.setAttribute('aria-hidden','true');const host=new URL(url).hostname,video=/(^|\.)(youtube\.com|youtu\.be)$/.test(host);if(options.plain)icon.append(linkIcon(doc,video));else icon.textContent=String(block.resourceGlyph||(video?'▶':'🔗')).slice(0,20);link.append(icon);}
+  if(options.icon){const icon=doc.createElement('span');icon.className='resource-link-icon';icon.setAttribute('aria-hidden','true');const video=/(^|\.)(youtube\.com|youtu\.be)$/.test(destination.hostname);if(options.plain)icon.append(linkIcon(doc,video));else icon.textContent=String(block.resourceGlyph||(video?'▶':'🔗')).slice(0,20);link.append(icon);}
   const copy=doc.createElement('span');copy.className='resource-link-copy';
   const title=doc.createElement('strong');title.className='resource-link-title';title.textContent=block.title||'Recurso';copy.append(title);
   if(!options.plain&&block.resourceDescription){const description=doc.createElement('span');description.className='resource-link-description';description.textContent=String(block.resourceDescription).slice(0,2000);copy.append(description);}
-  if(options.metadata){const domain=doc.createElement('small');domain.textContent=new URL(url).hostname.replace(/^www\./,'');copy.append(domain);}
+  if(options.metadata){const domain=doc.createElement('small');domain.textContent=destination.hostname.replace(/^www\./,'');copy.append(domain);}
   link.append(copy);return link;
 }
 
