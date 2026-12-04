@@ -12,6 +12,11 @@ Thonny 4.1.7, iconos y backend CPython
 https://github.com/thonny/thonny/tree/v4.1.7
 vendor/thonny-backend-4.1.7.zip contiene los módulos de ejecución sin modificar procedentes del paquete Debian de Thonny 4.1.7. La interfaz web y el transporte del worker son adaptaciones del portafolio.
 
+Monocraft 4.2 y Cantarell
+Fuentes distribuidas en WOFF2 con sus avisos OFL 1.1 en Monocraft.txt y Cantarell.txt.
+https://github.com/IdreesInc/Monocraft/tree/v4.2
+https://gitlab.gnome.org/GNOME/cantarell-fonts
+
 Pyodide 0.27.7 y CPython 3.12.7
 https://github.com/pyodide/pyodide/tree/0.27.7
 https://github.com/python/cpython/tree/v3.12.7

@@ -14,7 +14,7 @@
       "articulo.html"
     ],
     "redirects": [
-      { "regex": "^/laboratorio/?$", "destination": "https://alejandro-portafolio-pc.web.app/laboratorio/", "type": 302 }
+      { "regex": "^/laboratorio/?$", "destination": "/pc-virtual/", "type": 302 }
     ],
     "rewrites": [
       { "source": "/blog", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
@@ -32,12 +32,35 @@
         "source": "**",
         "headers": [
           { "key": "X-Content-Type-Options", "value": "nosniff" },
-          { "key": "X-Frame-Options", "value": "DENY" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
           { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
-          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
+        ]
+      },
+      {
+        "source": "/{,!(pc-virtual){,/**}}",
+        "headers": [
+          { "key": "X-Frame-Options", "value": "DENY" },
           { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
           { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://www.google.com https://apis.google.com https://www.youtube.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://firestore.googleapis.com https://www.gstatic.com https://cdn.jsdelivr.net https://commons.wikimedia.org https://images.unsplash.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://alejandro-portafolio.firebaseapp.com https://accounts.google.com;" }
+        ]
+      },
+      {
+        "source": "/pc-virtual{,/index.html,/}",
+        "headers": [
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+          { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
+          { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" }
+        ]
+      },
+      {
+        "source": "/pc-virtual/engine/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
+          { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
+          { "key": "Content-Security-Policy", "value": "sandbox allow-scripts; default-src 'none'; script-src 'wasm-unsafe-eval' https://alejandro-portafolio.web.app/pc-virtual/engine/; connect-src https://alejandro-portafolio.web.app/pc-virtual/engine/; worker-src blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" }
         ]
       },
       {

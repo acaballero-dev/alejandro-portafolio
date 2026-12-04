@@ -43,7 +43,6 @@ export function showSource(target, source) {
   append(text.slice(offset));
   target.append(code);
   target.scrollTop = target.scrollLeft = 0;
-  return number;
 }
 
 export function readPython(bytes) {

@@ -114,7 +114,7 @@ function renderEditor() {
     activate.setAttribute('aria-controls', 'source');
     activate.tabIndex = current === path ? 0 : -1;
     activate.title = path;
-    activate.append(icon('python.png'), element('span', f.name, 'tree-label'));
+    activate.append(element('span', f.name, 'tree-label'));
     const close = button('Cerrar ' + f.name, () => closeTab(path));
     close.title = 'Cerrar pestaña';
     close.append(glyph('x'));
@@ -124,8 +124,7 @@ function renderEditor() {
   const f = files.get(current);
   const source = $('#source');
   if (f) {
-    const lines = showSource(source, f.text);
-    $('#line-count').textContent = lines + (lines === 1 ? ' línea' : ' líneas');
+    showSource(source, f.text);
     source.setAttribute('aria-label', 'Código de ' + f.name + ', solo lectura');
     tabs.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } else {
@@ -135,11 +134,11 @@ function renderEditor() {
     open.textContent = open.getAttribute('aria-label');
     empty.append(icon('thonny.png'), element('p', 'Ningún archivo abierto'), open);
     source.replaceChildren(empty);
-    $('#line-count').textContent = '';
     source.setAttribute('aria-label', 'Editor sin archivos abiertos');
   }
-  $('#caption').textContent = f?.name || folderName;
-  $('#file-status').textContent = '~/' + folderName + (f ? '/' + f.path : '');
+  const path = '~/' + folderName + (f ? '/' + f.path : '');
+  $('#caption').textContent = f ? 'Thonny - ' + path : 'Thonny';
+  $('#file-status').textContent = path;
   renderTree();
   commandsState();
 }
@@ -157,11 +156,12 @@ function renderFolder(name = folder) {
   }
   function tile(label, detail, image, action) {
     const item = button(label, action);
-    item.append(icon(image), element('span', label), element('small', detail));
+    item.append(icon(image), element('span', label));
+    if (detail) item.append(element('small', detail));
     grid.append(item);
   }
   if (name) {
-    for (const f of inFolder(name)) tile(f.name, 'Script de Python', 'python.png', () => openFile(f.path));
+    for (const f of inFolder(name)) tile(f.name, '', 'python.png', () => openFile(f.path));
   } else {
     for (const group of groups()) {
       const count = inFolder(group).length;
@@ -178,7 +178,7 @@ function commandsState() {
     const command = item.dataset.command;
     if (command === 'run') item.disabled = !hasFile || running();
     if (command === 'stop') item.disabled = !running();
-    if (command === 'close-tab' || command === 'download') item.disabled = !hasFile;
+    if (['close-tab', 'download', 'select-code', 'copy-code'].includes(command)) item.disabled = !hasFile;
   }
 }
 function download() {
@@ -192,8 +192,16 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 function showShell(focus = false) {
+  $('#workbench').classList.remove('hide-console');
   if (mobile.matches) pickPane('shell');
   if (focus) $('.transcript').focus({ preventScroll: true });
+}
+
+function selectCode() {
+  const range = document.createRange();
+  range.selectNodeContents($('#source'));
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
 }
 
 const commands = {
@@ -201,8 +209,16 @@ const commands = {
   local: () => $('#file-picker').click(),
   download,
   'close-tab': () => closeTab(current),
-  'toggle-tree': () => { if (mobile.matches) pickPane('tree'); else $('#workbench').classList.toggle('hide-tree'); },
+  'select-code': selectCode,
+  'copy-code': async () => {
+    try { await navigator.clipboard.writeText(files.get(current).text); }
+    catch { selectCode(); }
+  },
+  'toggle-tree': () => { if (mobile.matches) pickPane('tree'); else $('#workbench').classList.toggle('show-tree'); },
   console: () => showShell(true),
+  assistant: () => { $('#workbench').classList.remove('hide-assistant'); if (mobile.matches) pickPane('assistant'); },
+  'hide-console': () => { $('#workbench').classList.add('hide-console'); if (mobile.matches) pickPane('editor'); },
+  'hide-assistant': () => { $('#workbench').classList.add('hide-assistant'); if (mobile.matches) pickPane('editor'); },
   maximize: () => maximize($('#ide')),
   run: () => run(files.get(current), files.values(), folderName, showShell),
   stop,
@@ -289,6 +305,7 @@ function tick() {
 tick();
 setInterval(tick, 15000);
 pickPane('editor');
+maximize($('#ide'));
 showApp('ide', false);
 commandsState();
 

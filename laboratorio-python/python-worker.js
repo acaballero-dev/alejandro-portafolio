@@ -1,5 +1,4 @@
 /* Each run gets a fresh filesystem, interpreter and Thonny backend. */
-const root = new URL('./', self.location.href);
 const outputLimit = 64000;
 let written = 0;
 let pending = [];
@@ -38,7 +37,7 @@ function readLine(shared) {
   return new TextDecoder().decode(new Uint8Array(shared, 8, length).slice());
 }
 
-async function getAsset(name) {
+async function getAsset(root, name) {
   const response = await fetch(new URL(name, root));
   if (!response.ok) throw new Error('No se pudo cargar ' + name);
   return response;
@@ -46,12 +45,13 @@ async function getAsset(name) {
 
 self.onmessage = async ({ data }) => {
   try {
+    const root = new URL(data.runtimeRoot);
     const home = '/home/alejandro/' + data.folderName;
     importScripts(new URL('runtime/pyodide.js', root).href);
     const [python, archive, bridge] = await Promise.all([
       loadPyodide({ indexURL: new URL('runtime/', root).href }),
-      getAsset('vendor/thonny-backend-4.1.7.zip').then(r => r.arrayBuffer()),
-      getAsset('web_backend.py').then(r => r.text()),
+      getAsset(root, 'vendor/thonny-backend-4.1.7.zip').then(r => r.arrayBuffer()),
+      getAsset(root, 'web_backend.py').then(r => r.text()),
     ]);
     python.FS.mkdirTree('/opt/thonny');
     python.unpackArchive(archive, 'zip', { extractDir: '/opt/thonny' });

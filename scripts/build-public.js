@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { build } = require('esbuild');
 const { buildEditorSite } = require('./build-editor-preview');
+const { buildLaboratorio } = require('./build-laboratorio.cjs');
 const {buildTopicSite,buildPublicLayout}=require('../previews/topic-pages/build.cjs');
 
 const root = path.resolve(__dirname, "..");
@@ -67,6 +68,7 @@ async function buildPublic() {
   await buildEditorSite(outDir, { live: true });
   await buildTopicSite(outDir,{live:true});
   await buildPublicLayout(outDir);
+  buildLaboratorio(outDir);
   const editorPath=path.join(outDir,'editor.html');
   fs.writeFileSync(editorPath,fs.readFileSync(editorPath,'utf8').replace('        <!-- Toggle de Visibilidad en Cabecera -->','        <a class="btn-secondary" href="/paginas/">Páginas de prácticas</a>\n        <!-- Toggle de Visibilidad en Cabecera -->'));
   for(const file of fs.readdirSync(outDir).filter(name=>name.endsWith('.html'))){

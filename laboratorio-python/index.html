@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#18181c">
-  <base href="/laboratorio/">
+  <base href="/pc-virtual/">
   <link rel="icon" href="assets/thonny.png">
   <link rel="stylesheet" href="desktop.css">
   <title>PC de Lenguaje de marcas · Debian</title>
@@ -31,44 +31,62 @@
 
     <section id="ide" class="window ide-window" aria-label="Thonny">
       <header class="titlebar" data-window="ide">
-        <div class="app-name"><img src="assets/thonny.png" alt="">Thonny</div>
-        <span class="window-caption" id="caption">Lenguaje de marcas</span>
+        <a class="back-to-subject" href="/practicas?curso=asir1&amp;asignatura=lmsgi" title="Volver a la asignatura" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
+        <span class="window-caption" id="caption">Thonny</span>
         <div class="window-controls">
-          <button data-win="min" aria-label="Minimizar Thonny" title="Minimizar"><svg class="icon"><use href="assets/iconos.svg#min"/></svg></button>
+          <button data-win="min" aria-label="Minimizar Thonny" title="Minimizar">−</button>
           <button data-win="max" aria-label="Maximizar Thonny" title="Maximizar"><svg class="icon"><use href="assets/iconos.svg#max"/></svg></button>
-          <button data-win="close" aria-label="Cerrar Thonny" title="Cerrar"><svg class="icon"><use href="assets/iconos.svg#x"/></svg></button>
+          <button data-win="close" aria-label="Cerrar Thonny" title="Cerrar">×</button>
         </div>
       </header>
       <nav class="menubar" aria-label="Menú de Thonny">
-        <details><summary>Archivo</summary><div class="menu">
+        <details><summary>Fichero</summary><div class="menu">
+          <button data-command="local">Abrir… <kbd>Ctrl O</kbd></button>
           <button data-command="files">Abrir explorador</button>
-          <button data-command="local">Abrir del equipo… <kbd>Ctrl O</kbd></button>
           <button data-command="download">Descargar original</button>
           <button data-command="close-tab">Cerrar pestaña</button>
         </div></details>
-        <details><summary>Ver</summary><div class="menu">
+        <details><summary>Editar</summary><div class="menu">
+          <button data-command="select-code">Seleccionar todo el código</button>
+          <button data-command="copy-code">Copiar código</button>
+        </div></details>
+        <details><summary>Visualizar</summary><div class="menu">
           <button data-command="toggle-tree">Archivos</button><button data-command="console">Consola</button>
+          <button data-command="assistant">Asistente</button>
           <button data-command="maximize">Maximizar o restaurar</button>
         </div></details>
         <details><summary>Ejecutar</summary><div class="menu">
-          <button data-command="run">Ejecutar archivo <kbd>F5</kbd></button>
+          <button data-command="run">Ejecutar el script actual <kbd>F5</kbd></button>
           <button data-command="stop">Detener <kbd>Ctrl F2</kbd></button>
         </div></details>
+        <details><summary>Herramientas</summary><div class="menu">
+          <button data-command="clear">Limpiar consola</button>
+          <button data-command="help">Intérprete…</button>
+        </div></details>
         <details><summary>Ayuda</summary><div class="menu">
-          <button data-command="help">Acerca del laboratorio</button>
-          <a href="https://alejandro-portafolio.web.app/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
+          <button data-command="help">Acerca de Thonny</button>
+          <a href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
         </div></details>
       </nav>
       <div class="toolbar" role="toolbar" aria-label="Herramientas de Thonny">
-        <button data-command="files" class="tool-open" title="Abrir el explorador"><img src="assets/carpeta.svg" alt=""><span>Abrir</span></button>
-        <button data-command="download" title="Descargar el archivo original" aria-label="Descargar el archivo original"><svg class="icon"><use href="assets/iconos.svg#download"/></svg></button>
+        <button disabled title="Nuevo archivo (solo lectura)" aria-label="Nuevo archivo"><img src="assets/thonny/new-file_Linux.png" alt=""></button>
+        <button data-command="local" title="Abrir archivo (Ctrl+O)" aria-label="Abrir archivo"><img src="assets/thonny/open-file_Linux.png" alt=""></button>
+        <button disabled title="Guardar (solo lectura)" aria-label="Guardar"><img src="assets/thonny/_disabled_save-file_Linux.png" alt=""></button>
         <span class="tool-divider"></span>
-        <button data-command="run" class="run" title="Ejecutar archivo (F5)"><svg class="icon"><use href="assets/iconos.svg#play"/></svg>Ejecutar</button>
-        <button data-command="stop" class="stop" title="Detener ejecución (Ctrl+F2)" disabled><svg class="icon"><use href="assets/iconos.svg#stop"/></svg><span>Detener</span></button>
-        <span class="toolbar-end"><svg class="icon"><use href="assets/iconos.svg#lock"/></svg>Solo lectura</span>
+        <button data-command="run" title="Ejecutar el script actual (F5)" aria-label="Ejecutar" disabled><img src="assets/thonny/run-current-script.png" alt=""></button>
+        <button disabled title="Depurar" aria-label="Depurar"><img src="assets/thonny/debug-current-script.png" alt=""></button>
+        <span class="tool-divider"></span>
+        <button disabled title="Paso por encima" aria-label="Paso por encima"><img src="assets/thonny/_disabled_step-over.png" alt=""></button>
+        <button disabled title="Entrar" aria-label="Entrar"><img src="assets/thonny/_disabled_step-into.png" alt=""></button>
+        <button disabled title="Salir" aria-label="Salir"><img src="assets/thonny/_disabled_step-out.png" alt=""></button>
+        <button disabled title="Continuar" aria-label="Continuar"><img src="assets/thonny/_disabled_resume.png" alt=""></button>
+        <span class="tool-divider"></span>
+        <button data-command="stop" title="Detener ejecución (Ctrl+F2)" aria-label="Detener ejecución" disabled><img src="assets/thonny/stop.png" alt=""></button>
+        <span class="tool-divider"></span>
+        <a href="https://github.com/thonny/thonny/wiki/Support-Ukraine" target="_blank" rel="noopener noreferrer" title="Apoyar a Ucrania" aria-label="Apoyar a Ucrania"><img src="assets/thonny/Ukraine.png" alt=""></a>
       </div>
       <div class="mobile-switch" aria-label="Panel de Thonny">
-        <button data-pane="tree">Archivos</button><button data-pane="editor">Código</button><button data-pane="shell">Consola</button>
+        <button data-pane="tree">Archivos</button><button data-pane="editor">Código</button><button data-pane="shell">Consola</button><button data-pane="assistant">Asistente</button>
       </div>
       <div class="workbench" id="workbench" data-mobile-pane="editor">
         <aside class="tree-pane" id="tree-pane" aria-label="Archivos de Lenguaje de marcas">
@@ -83,17 +101,22 @@
             <div class="source" id="source" tabindex="0" role="tabpanel" aria-label="Código de solo lectura"></div>
           </section>
           <section class="shell-pane" aria-label="Consola de Thonny">
-            <div class="panel-heading shell-heading"><span><svg class="icon"><use href="assets/iconos.svg#terminal"/></svg>Consola</span>
-              <span class="shell-state" id="state" role="status">Lista</span>
-              <button data-command="clear" title="Limpiar consola" aria-label="Limpiar consola"><svg class="icon"><use href="assets/iconos.svg#clear"/></svg></button>
-            </div>
+            <div class="pane-tabs"><div class="pane-tab">Consola <button data-command="hide-console" aria-label="Ocultar Consola">×</button></div></div>
             <div class="transcript" tabindex="0" aria-label="Salida del programa"><div id="output" role="log" aria-live="polite"></div>
               <form id="input-form" hidden><label for="console-input" class="sr-only">Entrada del programa</label><span aria-hidden="true">❯</span><input id="console-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí…" maxlength="8192"><button type="submit" title="Enviar (Intro)" aria-label="Enviar respuesta"><svg class="icon"><use href="assets/iconos.svg#enter"/></svg></button><button id="eof" type="button" title="Fin de entrada (Ctrl+D)">EOF</button></form>
             </div>
           </section>
         </div>
+        <aside class="assistant-pane" aria-label="Asistente">
+          <div class="pane-tabs"><div class="pane-tab">Asistente <button data-command="hide-assistant" aria-label="Ocultar Asistente">×</button></div></div>
+          <div id="assistant-output" class="assistant-output" role="log" aria-live="polite"></div>
+        </aside>
       </div>
-      <footer class="statusbar"><span id="file-status">~/Lenguaje de marcas</span><span id="line-count"></span><span class="interpreter"><i></i>Python <span id="version"></span></span></footer>
+      <footer class="statusbar">
+        <span id="file-status" class="sr-only">~/Lenguaje de marcas</span>
+        <span id="state" role="status" class="sr-only">Lista</span>
+        <button class="interpreter" data-command="help" title="Intérprete"><span>Python <span id="version"></span></span><span>•</span><span>Navegador</span><span aria-hidden="true">☰</span></button>
+      </footer>
     </section>
 
     <section id="files" class="window files-window" aria-label="Explorador de archivos" hidden>
@@ -117,7 +140,7 @@
     <section id="overview" class="overview" hidden aria-label="Vista de actividades">
       <h2>Actividades</h2>
       <div class="overview-apps"><button data-app="files"><img src="assets/carpeta.svg" alt="">Archivos</button><button data-app="ide"><img src="assets/thonny.png" alt="">Thonny</button></div>
-      <a href="https://alejandro-portafolio.web.app/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
+      <a href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
     </section>
     <nav class="dock" aria-label="Aplicaciones">
       <button data-app="files" aria-label="Mostrar Archivos" title="Archivos"><img src="assets/carpeta.svg" alt=""></button>

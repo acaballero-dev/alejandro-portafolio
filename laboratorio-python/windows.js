@@ -72,7 +72,7 @@ for (const win of windows) {
   let drag = null;
   header.addEventListener('dblclick', event => { if (!event.target.closest('button')) maximize(win); });
   header.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.target.closest('button') || win.classList.contains('maximized') || mobile.matches) return;
+    if (event.button !== 0 || event.target.closest('a, button') || win.classList.contains('maximized') || mobile.matches) return;
     drag = { x: event.clientX - win.offsetLeft, y: event.clientY - win.offsetTop };
     header.setPointerCapture(event.pointerId);
   });
