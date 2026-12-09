@@ -15,7 +15,7 @@
 <body>
   <header class="system-bar">
     <div class="system-nav">
-      <a class="back-to-subject" href="/practicas?curso=asir1&amp;asignatura=lmsgi" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
+      <a class="back-to-subject" data-return-to-portfolio href="/practicas?curso=asir1&amp;asignatura=lmsgi" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
       <button id="activities" class="system-action" type="button" aria-expanded="false" aria-controls="overview"><span class="workspace-pill"></span>Actividades</button>
     </div>
     <time id="clock"></time>
@@ -35,7 +35,7 @@
 
     <section id="ide" class="window ide-window" aria-label="Thonny" hidden>
       <header class="titlebar" data-window="ide">
-        <a class="back-to-subject" href="/practicas?curso=asir1&amp;asignatura=lmsgi" title="Volver a la asignatura" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
+        <a class="back-to-subject" data-return-to-portfolio href="/practicas?curso=asir1&amp;asignatura=lmsgi" title="Volver a la asignatura" aria-label="Volver a la asignatura"><span aria-hidden="true">←</span> Volver</a>
         <span class="window-caption" id="caption">Thonny</span>
         <div class="window-controls">
           <button data-win="min" aria-label="Minimizar Thonny" title="Minimizar">−</button>
@@ -69,7 +69,7 @@
         </div></details>
         <details><summary>Ayuda</summary><div class="menu">
           <button data-command="help">Acerca de Thonny</button>
-          <a href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
+          <a data-return-to-portfolio href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
         </div></details>
       </nav>
       <div class="toolbar" role="toolbar" aria-label="Herramientas de Thonny">
@@ -199,7 +199,7 @@
     <section id="overview" class="overview" hidden aria-label="Vista de actividades">
       <h2>Actividades</h2>
       <div class="overview-apps"><button data-app="files"><img src="assets/carpeta.svg" alt="">Archivos</button><button data-app="ide"><img src="assets/thonny.png" alt="">Thonny</button></div>
-      <a href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
+      <a data-return-to-portfolio href="/practicas?curso=asir1&amp;asignatura=lmsgi">Volver a la asignatura</a>
     </section>
     <nav class="dock" aria-label="Aplicaciones">
       <button data-app="files" aria-label="Mostrar Archivos" title="Archivos"><img src="assets/carpeta.svg" alt=""></button>
@@ -213,6 +213,14 @@
   <div class="pc-startup" aria-hidden="true">
     <img src="assets/debian.svg" alt="">
     <span></span>
+  </div>
+
+  <div id="pc-shutdown" class="pc-shutdown" aria-hidden="true" hidden>
+    <div class="pc-shutdown-splash">
+      <img class="pc-shutdown-logo" src="assets/ceratopsian-plymouth/logo.png" alt="">
+      <img class="pc-shutdown-frill" src="assets/ceratopsian-plymouth/frill.png" alt="">
+      <img class="pc-shutdown-glow" src="assets/ceratopsian-plymouth/glow.png" alt="">
+    </div>
   </div>
 
   <dialog id="about">

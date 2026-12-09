@@ -1,6 +1,7 @@
-Ceratopsian, fondo original de Debian 13
-© 2024 Elise Couper. GPL-2.0-or-later. Se distribuye el SVG original.
+Ceratopsian, fondo y gráficos de Plymouth de Debian 13
+© 2024 Elise Couper. GPL-2.0-or-later. Se distribuyen el SVG y los PNG originales.
 https://salsa.debian.org/debian-desktop-team/desktop-base
+https://sources.debian.org/src/desktop-base/13.0.4/ceratopsian-theme/plymouth/
 Licencia local: GPL-2.txt
 
 Icono de la carpeta de Adwaita

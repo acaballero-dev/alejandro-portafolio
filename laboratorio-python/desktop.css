@@ -41,6 +41,23 @@ button img { pointer-events: none; }
 .workspace { --dock-space: 79px; position: relative; height: calc(100% - 34px); overflow: hidden; isolation: isolate; }
 .debian-mark { position: absolute; width: clamp(72px,7vw,110px); right: 3%; bottom: 3%; opacity: .84; pointer-events: none; user-select: none; }
 .pc-startup { display: none; }
+.pc-shutdown {
+  position: fixed;
+  z-index: 31;
+  inset: 0;
+  background: #000;
+}
+.pc-shutdown-splash { position: absolute; inset: 0; background: #263a47; }
+.pc-shutdown-logo { position: absolute; bottom: 1%; left: 1%; width: min(10vw, 459px); }
+.pc-shutdown-frill, .pc-shutdown-glow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 60vmin;
+  height: 60vmin;
+  object-fit: contain;
+  object-position: right bottom;
+}
 @media (prefers-reduced-motion: no-preference) {
   .pc-startup {
     position: fixed;
@@ -75,6 +92,21 @@ button img { pointer-events: none; }
     from { opacity: 0; transform: scaleX(.04); }
     35% { opacity: 1; }
     to { opacity: .8; transform: scaleX(1); }
+  }
+  .pc-shutdown { --shutdown-duration: 720ms; animation: pc-power-off var(--shutdown-duration) ease-out both; }
+  .pc-shutdown-splash { animation: pc-splash-out var(--shutdown-duration) ease-in both; }
+  .pc-shutdown-glow { animation: pc-plymouth-glow var(--shutdown-duration) ease-in-out both; }
+  @keyframes pc-power-off {
+    from { opacity: 0; }
+    21%, to { opacity: 1; }
+  }
+  @keyframes pc-splash-out {
+    from, 74% { opacity: 1; }
+    94%, to { opacity: 0; }
+  }
+  @keyframes pc-plymouth-glow {
+    from, 76%, to { opacity: .9; }
+    42% { opacity: .3; }
   }
 }
 .shortcuts { position: absolute; left: 15px; top: 24px; display: grid; gap: 13px; }

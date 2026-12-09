@@ -360,6 +360,23 @@ for (const node of document.querySelectorAll('[data-command]')) {
 for (const node of document.querySelectorAll('[data-pane]')) {
   node.addEventListener('click', () => pickPane(node.dataset.pane));
 }
+const shutdown = $('#pc-shutdown');
+for (const link of document.querySelectorAll('[data-return-to-portfolio]')) {
+  link.addEventListener('click', async event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (shutdown.hidden && reducedMotion.matches) return;
+
+    event.preventDefault();
+    if (!shutdown.hidden) return;
+
+    shutdown.hidden = false;
+    const [animation] = shutdown.getAnimations();
+    await animation?.finished.catch(() => {});
+    if (!shutdown.hidden) location.assign(link.href);
+  });
+}
+window.addEventListener('pagehide', () => { shutdown.hidden = true; });
+
 for (const menu of menus) {
   menu.addEventListener('toggle', () => {
     if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
