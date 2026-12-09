@@ -3,7 +3,7 @@ import { richMarkup } from '../../editor-beta/document.js';
 import { defaultPage, groupedPractices, pageKey, newId, safeImage, cardPlacement, topicFile } from './model.mjs';
 import data from './data.json';
 import {decorateCard,applyElementDesign,renderFile,renderLink,decorateResourceBlock} from './rendering.mjs';
-import {resourceOptions} from './resources.mjs';
+import {fileIconChoices,resourceOptions} from './resources.mjs';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,6 +236,7 @@ function resourceControls(b){
   const views=file?[['row','Fila clásica'],['tile','Tarjeta con icono'],['icon','Solo icono y nombre'],['compact','Fila compacta'],['minimal','Sin tarjeta']]:[['row','Lista clásica'],['card','Tarjeta'],['icon','Solo icono y nombre'],['button','Botón'],['pill','Etiqueta redondeada']];
   let html='<div class="subsection"><h3>Presentación del recurso</h3>'+select('Estilo','resourceView',o.view,views);
   if(o.tile)html+=select('Tarjetas por fila','resourceColumns',o.columns,[[1,'Una'],[2,'Dos'],[3,'Tres'],[4,'Cuatro']])+select('Alineación','resourceAlign',o.align,[['left','Izquierda'],['center','Centrada'],['right','Derecha']]);
+  if(file)html+=select('Icono del archivo','resourceFileIcon',o.fileIcon,fileIconChoices);
   if(o.plain)return html+range('Tamaño del icono','resourceIconSize',o.iconSize,20,160)+'</div>';
   html+=check('Mostrar icono','resourceIcon',o.icon)+range('Tamaño del icono','resourceIconSize',o.iconSize,20,160)+field('Color del icono y acento','resourceColor',o.color,'color')+range('Redondeado de la tarjeta','resourceRadius',b.resourceRadius??(o.tile?12:8),0,40)+check(file?'Mostrar tipo y tamaño':'Mostrar dominio','resourceMetadata',o.metadata);
   if(file)html+=check('Mostrar Abrir y Descargar','resourceActions',o.actions);

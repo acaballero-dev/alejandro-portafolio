@@ -483,8 +483,10 @@
       <dt class="article-property-label">${escapeHtml(name)}</dt>
       <dd class="article-property-value${files ? ' article-property-files' : ''}">${content}</dd>
     </div>` : '';
-    const attachment = (file, primary = false) => `<a class="article-property-chip article-property-file${primary ? ' article-property-file-primary' : ''}" href="${escapeHtml(model.publicMediaUrl(file.url, true))}" download="${escapeHtml(file.name)}" target="_blank" rel="noopener">
-      <span class="article-property-chip-mark" aria-hidden="true">${model.fileTypeLabel(file.name)}</span>
+    const attachment = (file, primary = false) => {
+      const artwork = model.fileTypeIcon(file.name);
+      return `<a class="article-property-chip article-property-file${primary ? ' article-property-file-primary' : ''}" href="${escapeHtml(model.publicMediaUrl(file.url, true))}" download="${escapeHtml(file.name)}" target="_blank" rel="noopener">
+      <span class="article-property-chip-mark${artwork ? ' article-property-chip-artwork' : ''}" aria-hidden="true">${artwork ? `<img src="${artwork}" alt="" width="28" height="32">` : model.fileTypeLabel(file.name)}</span>
       <span class="article-property-chip-body">
         <span class="article-property-chip-purpose">${primary ? 'Enunciado' : 'Archivo adjunto'}</span>
         <span class="article-property-chip-title">${escapeHtml(file.name)}</span>
@@ -492,6 +494,7 @@
       </span>
       <span class="article-property-chip-arrow" aria-hidden="true">↓</span>
     </a>`;
+    };
     const type = [
       pill(practice ? 'Práctica' : 'Entrada de blog'),
       isLab && pill('Interactivo', 'blue'),

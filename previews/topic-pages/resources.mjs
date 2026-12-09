@@ -2,6 +2,11 @@ const choices = {
   file: ['row', 'tile', 'icon', 'compact', 'minimal'],
   link: ['row', 'card', 'icon', 'button', 'pill'],
 };
+export const fileIconChoices = [
+  ['auto', 'Automático según la extensión'],
+  ['notepad', 'Bloc de notas'],
+  ['generic', 'Documento genérico'],
+];
 const bounded = (value, fallback, min, max) => Number.isFinite(+value) ? Math.max(min, Math.min(max, +value)) : fallback;
 
 export function resourceOptions(block) {
@@ -18,6 +23,7 @@ export function resourceOptions(block) {
     metadata: !plain && block.resourceMetadata !== false,
     actions: !plain && block.resourceActions !== false,
     icon: plain || block.resourceIcon !== false,
+    fileIcon: fileIconChoices.some(([value]) => value === block.resourceFileIcon) ? block.resourceFileIcon : 'auto',
   };
 }
 

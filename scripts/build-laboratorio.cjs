@@ -11,6 +11,7 @@ function buildLaboratorio(site) {
   for (const name of ['index.html', 'desktop.css', 'desktop.js', 'execution.js', 'editor.js', 'windows.js', 'pdf-viewer.css', 'pdf-viewer.js', 'assets', 'licencias']) {
     fs.cpSync(path.join(source, name), path.join(app, name), { recursive: true });
   }
+  fs.copyFileSync(path.join(root, 'assets', 'icons', 'notepad.png'), path.join(app, 'assets', 'notepad.png'));
   for (const name of ['engine.html', 'engine.js', 'python-worker.js', 'web_backend.py', 'vendor']) {
     fs.cpSync(path.join(source, name), path.join(engine, name), { recursive: true });
   }

@@ -274,8 +274,13 @@
     return (/\.([a-z0-9]{1,4})$/i.exec(name)?.[1] || 'DOC').toUpperCase();
   }
 
+  function fileTypeIcon(name, style = 'auto') {
+    const notepad = style === 'notepad' || (style === 'auto' && fileTypeLabel(name) === 'TXT');
+    return notepad ? '/assets/icons/notepad.png' : '';
+  }
+
   const model = {
-    normalize, normalizeCustom, prepareFile, fileUrl, publicMediaUrl, resourceUrl, formatFileSize, fileTypeLabel,
+    normalize, normalizeCustom, prepareFile, fileUrl, publicMediaUrl, resourceUrl, formatFileSize, fileTypeLabel, fileTypeIcon,
     dateValue, entries, hasValue, formatValue, resolveRelated, presetFields, customTypes, LIMITS, statuses, difficulties,
     fileAccept: Object.keys(fileTypes).map(extension => '.' + extension).join(','),
   };

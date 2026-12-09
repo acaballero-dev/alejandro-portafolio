@@ -117,6 +117,7 @@ function isPdf(file) {
 
 function fileIcon(file) {
   if (isPdf(file)) return icon('pdf.svg');
+  if (file.url && /\.txt$/i.test(file.name)) return icon('notepad.png');
   return file.url ? glyph('document') : icon('python.png');
 }
 

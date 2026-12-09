@@ -14,17 +14,29 @@ export function renderFile(doc,block,{allowLocal=false}={}){
   const options=decorateResource(card,block);
   if(!file){card.classList.add('image-empty');card.textContent=allowLocal?'Selecciona un archivo desde Personalizar →':'Archivo no disponible.';return card;}
   const properties=window.blogProperties;
-  const icon=doc.createElement('span');icon.className='topic-file-icon';icon.setAttribute('aria-hidden','true');icon.textContent=properties.fileTypeLabel(file.name);
+  const typeLabel = properties.fileTypeLabel(file.name);
+  const icon=doc.createElement('span');icon.className='topic-file-icon';icon.setAttribute('aria-hidden','true');
   icon.hidden=!options.icon;
-  if(options.view==='tile')icon.replaceChildren(documentIcon(doc,properties.fileTypeLabel(file.name)));
-  if(options.plain){
-    if(/\.pdf$/i.test(file.name)){const image=doc.createElement('img');image.src='/assets/icons/pdf-document.png';image.alt='';image.width=88;image.height=108;icon.replaceChildren(image);}
-    else icon.replaceChildren(documentIcon(doc,properties.fileTypeLabel(file.name)));
+  const artwork = options.fileIcon === 'auto' && options.plain && typeLabel === 'PDF'
+    ? '/assets/icons/pdf-document.png'
+    : properties.fileTypeIcon(file.name, options.fileIcon);
+  if (options.icon) {
+    if (artwork) {
+      const image = doc.createElement('img');
+      image.src = artwork;
+      image.alt = '';
+      icon.classList.add('topic-file-artwork');
+      icon.append(image);
+    } else if (options.tile || options.fileIcon === 'generic') {
+      icon.append(documentIcon(doc, typeLabel));
+    } else {
+      icon.textContent = typeLabel;
+    }
   }
   const info=doc.createElement('div');info.className='topic-file-info';
   const title=doc.createElement('strong');title.className='topic-file-title';title.textContent=options.plain?file.name:block.title||file.name;
   const name=doc.createElement('span');name.className='topic-file-name';name.textContent=file.name;
-  const metadata=doc.createElement('small');metadata.textContent=properties.fileTypeLabel(file.name)+' · '+properties.formatFileSize(file.size);
+  const metadata=doc.createElement('small');metadata.textContent=typeLabel+' · '+properties.formatFileSize(file.size);
   metadata.hidden=!options.metadata;
   name.hidden=!options.metadata;
   info.append(title);if(!options.plain){if(block.title)info.append(name);info.append(metadata);}
