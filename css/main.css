@@ -1549,6 +1549,9 @@ button, input, textarea {
   color: var(--text-main);
   margin-right: 12px;
 }
+a.email-text{text-decoration:none;cursor:pointer}
+a.email-text:hover,a.email-text:focus-visible{text-decoration:underline}
+
 
 .contact-social-row {
   display: flex;

@@ -785,7 +785,7 @@ class PortfolioApp {
         kindLabel: 'Prácticas · 2º SMR',
         activeNow: false,
         dateShort: 'Feb — May 2026',
-        title: 'Prácticas en Migasa · Soporte IT',
+        title: 'Prácticas en Migasa · Soporte IT (2º SMR)',
         footerText: 'Migasa · 2026',
         where: 'Migasa · Dos Hermanas',
         statusText: 'Periodo completado',
