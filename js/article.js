@@ -16,8 +16,8 @@ import('./public-language.js');
 
   async function loadDataService() {
     try {
-      await window.portfolioFirebaseAuth();
-      if (!window.firebase.firestore) await loadScript(sdk + 'firebase-firestore.js');
+      await loadScript(`${sdk}firebase-app.js`);
+      await Promise.all([loadScript(`${sdk}firebase-auth.js`), loadScript(`${sdk}firebase-firestore.js`)]);
     } catch (error) {
       console.warn('Firebase no está disponible.', error);
     }

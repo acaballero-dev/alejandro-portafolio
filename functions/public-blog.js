@@ -103,23 +103,6 @@ function createBlogHandler({ listPosts, getPost, getSlugOwner=async()=>null, get
     const url = new URL(req.originalUrl, 'https://portfolio.invalid');
     try {
       const redirect=location=>res.set('Location',location).status(301).send('');
-      if (url.pathname === '/_blog-recent') {
-        const [posts, catalog] = await Promise.all([listPosts(), getCatalog()]);
-        const normalized = organization.catalogWithLegacyTags(catalog, posts);
-        const recent = posts.filter(post => post.isPrivate === false && !organization.practiceLocation(post, normalized))
-          .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt)).slice(0, 3)
-          .map(post => {
-            const paragraph = (Array.isArray(post.blocks) ? post.blocks : []).find(block => block && ['p', 'callout'].includes(block.type));
-            const summary = typeof post.description === 'string' && post.description.trim() ? post.description : paragraph?.text;
-            return {
-              title: String(post.title || 'Artículo').slice(0, 180),
-              href: window.blogRoutes.articleUrl(post),
-              summary: typeof summary === 'string' ? summary.trim().slice(0, 180) : '',
-              publishedAt: timestamp(post.createdAt),
-            };
-          });
-        return res.set('Cache-Control', publicCache).json(recent);
-      }
       if(/^\/(blog|practicas)\.html$/.test(url.pathname))return redirect(url.pathname.replace(/\.html$/,'')+url.search);
       if (url.pathname === '/practicas/') return redirect('/practicas' + url.search);
       if (url.pathname === '/blog' || url.pathname === '/practicas') {

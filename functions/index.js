@@ -7,7 +7,6 @@ const { createBlogHandler } = require('./public-blog');
 const { coverThumbnail } = require('./cover-thumbnail');
 const { createPrivateMediaHandler } = require('./private-blog-media');
 const { createPcCatalogHandler, route: pcCatalogRoute } = require('./pc-catalog');
-const { createSiteVisitHandler } = require('./site-visits');
 const { createWriteBlogPost } = require('./write-blog-post');
 const {createPracticePagesManager,readPublishedPages}=require('./practice-pages');
 const properties = require('./blog-site/js/blog-properties.js');
@@ -58,10 +57,6 @@ const privateMedia = createPrivateMediaHandler({
   adminEmail,
 });
 const pcCatalog = createPcCatalogHandler(bucket);
-const siteVisits = createSiteVisitHandler({
-  db: database,
-  verifyIdToken: (token) => getAuth().verifyIdToken(token),
-});
 
 exports.saveBlogPost = onCall({ region: 'europe-west1', memory: '256MiB', maxInstances: 1 },
   createWriteBlogPost({ db: database, adminEmail, properties, publishPost, validSlug, HttpsError }));
@@ -70,7 +65,6 @@ exports.managePracticePages=onCall({region:'europe-west1',memory:'256MiB',maxIns
 
 exports.publicBlog = onRequest({ region: 'europe-west1', memory: '512MiB', maxInstances: 3 }, (req, res) => {
   const route = req.originalUrl || req.url || '';
-  if (route.split('?', 1)[0] === '/_site-visit') return siteVisits(req, res);
   if (route.split('?', 1)[0] === pcCatalogRoute) return pcCatalog(req, res);
   return route.startsWith('/_blog-media/') ? privateMedia(req, res) : blog(req, res);
 });
