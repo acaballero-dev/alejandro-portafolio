@@ -17,6 +17,8 @@
       { "regex": "^/laboratorio/?$", "destination": "/pc-virtual/", "type": 302 }
     ],
     "rewrites": [
+      { "source": "/_site-visit", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
+      { "source": "/_blog-recent", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/blog", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/practicas", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
       { "source": "/practicas/**", "function": { "functionId": "publicBlog", "region": "europe-west1" } },
